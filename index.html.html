@@ -1,0 +1,2800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدرب الكلمات الإنجليزية — Keep Vocab Sprint</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .en-text {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .card-flip-inner {
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card-flip-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-base text-slate-100 antialiased selection:bg-indigo-500/30">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3.5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+          <i data-lucide="zap" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold text-white sm:text-lg">مدرب الكلمات</h1>
+            <span id="rank-badge" class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">مثابر</span>
+          </div>
+          <p class="text-xs text-slate-400">Keep: New • Medium • Easy</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="sound-fx-btn" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-300 transition hover:bg-slate-800" title="تفعيل/كتم أصوات التفاعل">
+          <i data-lucide="bell" class="h-4 w-4"></i>
+        </button>
+        <button id="open-backup-btn" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-emerald-500 hover:bg-slate-800" title="المزامنة السحابية والنسخة الاحتياطية">
+          <i data-lucide="cloud" class="h-4 w-4 text-emerald-400"></i>
+          <span id="sync-header-label" class="hidden sm:inline">مزامنة</span>
+        </button>
+        <div id="streak-badge" class="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-300">
+          <i data-lucide="flame" class="h-4 w-4 text-amber-400"></i>
+          <span id="streak-count">0</span>
+        </div>
+        <button id="open-import-btn" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:border-indigo-500 hover:bg-slate-800">
+          <i data-lucide="plus-circle" class="h-4 w-4 text-indigo-400"></i>
+          <span class="hidden sm:inline">إضافة جمل</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-4xl px-4 py-5 pb-24">
+
+    <!-- Daily Goal XP + 3 Daily Missions + Detailed Stats -->
+    <section class="mb-5 space-y-3">
+      <!-- XP & Missions Card -->
+      <div class="rounded-2xl border border-indigo-500/30 bg-slate-900/80 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span class="font-bold text-white">مهام اليوم (أقل من 10 دقائق)</span>
+          <span id="xp-label" class="en-text font-extrabold text-indigo-300">0 / 100 XP</span>
+        </div>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="xp-bar" class="h-full rounded-full bg-gradient-to-l from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div id="mission-quiz-card" class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+            <span class="font-bold text-slate-200">📝 اختبار (5 أسئلة)</span>
+            <span id="mission-quiz-status" class="en-text font-extrabold text-indigo-300">0/5</span>
+          </div>
+          <div id="mission-fc-card" class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+            <span class="font-bold text-slate-200">🃏 بطاقات (5 كلمات)</span>
+            <span id="mission-fc-status" class="en-text font-extrabold text-amber-300">0/5</span>
+          </div>
+          <div id="mission-listen-card" class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+            <span class="font-bold text-slate-200">🎧 استماع (5 كلمات)</span>
+            <span id="mission-listen-status" class="en-text font-extrabold text-sky-300">0/5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Stats Bar -->
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>شوفتهم من الكل</span>
+            <i data-lucide="eye" class="h-4 w-4 text-sky-400"></i>
+          </div>
+          <p id="stat-seen" class="en-text mt-1 text-xl font-extrabold text-white">0 / 45</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>صح / غلط</span>
+            <i data-lucide="target" class="h-4 w-4 text-emerald-400"></i>
+          </div>
+          <p class="en-text mt-1 text-xl font-extrabold">
+            <span id="stat-correct" class="text-emerald-300">0</span>
+            <span class="text-slate-500">/</span>
+            <span id="stat-wrong" class="text-rose-300">0</span>
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>صعبة • متوسطة • سهلة</span>
+            <i data-lucide="bar-chart-2" class="h-4 w-4 text-amber-400"></i>
+          </div>
+          <p class="en-text mt-1 text-lg font-extrabold">
+            <span id="stat-hard" class="text-rose-300">0</span>
+            <span class="text-slate-600">•</span>
+            <span id="stat-med-lvl" class="text-amber-300">0</span>
+            <span class="text-slate-600">•</span>
+            <span id="stat-easy-lvl" class="text-emerald-300">0</span>
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>للمراجعة الآن</span>
+            <i data-lucide="clock" class="h-4 w-4 text-rose-400"></i>
+          </div>
+          <p id="stat-due" class="en-text mt-1 text-xl font-extrabold text-indigo-300">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NaturalReader-style Global Audio Controls Bar (Persisted Settings) -->
+    <section class="mb-5 rounded-2xl border border-sky-500/30 bg-slate-900/90 p-4 shadow-lg">
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+              <i data-lucide="headphones" class="h-4 w-4"></i>
+            </span>
+            <div>
+              <p class="text-sm font-bold text-white">مشغّل النطق والاستماع (يحفظ آخر ضبط)</p>
+              <p id="audio-status-text" class="text-xs text-slate-400">جاهز للنطق بصوت طبيعي وسرعة مخصصة</p>
+            </div>
+          </div>
+
+          <button id="tts-stop-btn" class="flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-sm font-bold text-rose-300 transition hover:bg-rose-500/20">
+            <i data-lucide="square" class="h-3.5 w-3.5"></i>
+            <span>إيقاف</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-slate-400">السرعة:</span>
+            <select id="tts-speed" class="en-text bg-transparent text-sm font-bold text-sky-300 focus:outline-none">
+              <option value="0.50">0.50x</option>
+              <option value="0.55">0.55x</option>
+              <option value="0.60" selected>0.60x</option>
+              <option value="0.65">0.65x</option>
+              <option value="0.70">0.70x</option>
+              <option value="0.75">0.75x</option>
+              <option value="0.80">0.80x</option>
+              <option value="0.85">0.85x</option>
+              <option value="0.90">0.90x</option>
+              <option value="0.95">0.95x</option>
+              <option value="1.00">1.00x</option>
+              <option value="1.05">1.05x</option>
+              <option value="1.10">1.10x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.20">1.20x</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-slate-400">التكرار:</span>
+            <select id="tts-repeat" class="en-text bg-transparent text-sm font-bold text-emerald-300 focus:outline-none">
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+              <option value="5">5x</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-slate-400">وقفة التكرار:</span>
+            <select id="tts-repeat-pause" class="en-text bg-transparent text-sm font-bold text-amber-300 focus:outline-none">
+              <option value="500" selected>0.5s</option>
+              <option value="1000">1.0s</option>
+              <option value="1500">1.5s</option>
+              <option value="2000">2.0s</option>
+              <option value="3000">3.0s</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-slate-400">وقفة الجمل:</span>
+            <select id="tts-sentence-pause" class="en-text bg-transparent text-sm font-bold text-indigo-300 focus:outline-none">
+              <option value="1000">1.0s</option>
+              <option value="2000" selected>2.0s</option>
+              <option value="3000">3.0s</option>
+              <option value="4000">4.0s</option>
+              <option value="5000">5.0s</option>
+            </select>
+          </div>
+
+          <div class="flex flex-1 min-w-[150px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5">
+            <span class="text-xs font-semibold text-slate-400">الصوت:</span>
+            <select id="tts-voice" class="en-text w-full bg-transparent text-xs font-bold text-slate-200 focus:outline-none">
+              <option value="auto">Auto (Natural Voice)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs -->
+    <div class="mb-5 flex flex-col gap-3">
+      <div class="flex flex-wrap gap-1 rounded-2xl border border-slate-800 bg-slate-900 p-1.5">
+        <button data-tab="sprint" class="tab-btn rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-bold text-white transition">الاختبار</button>
+        <button data-tab="speedmatch" class="tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-400 transition hover:text-white">تحدي 60 ثانية</button>
+        <button data-tab="flashcards" class="tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-400 transition hover:text-white">بطاقات سريعة</button>
+        <button data-tab="listen" class="tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-400 transition hover:text-white">وضع الاستماع</button>
+        <button data-tab="bank" class="tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-400 transition hover:text-white">بنك الكلمات (<span id="total-count-tab">0</span>)</button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button data-cat="all" class="cat-btn rounded-xl border border-indigo-500/50 bg-indigo-500/20 px-3 py-1.5 text-sm font-bold text-indigo-200">الكل</button>
+        <button data-cat="new" class="cat-btn rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-400 hover:text-white">New</button>
+        <button data-cat="medium" class="cat-btn rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-400 hover:text-white">Medium</button>
+        <button data-cat="easy" class="cat-btn rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-400 hover:text-white">Easy</button>
+        <button data-cat="weak" class="cat-btn rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/10">الصعبة والأخطاء</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DAILY SPRINT QUIZ -->
+    <section id="view-sprint" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quiz-mode-select" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-slate-200 focus:border-indigo-500 focus:outline-none">
+            <option value="smart">متنوع تلقائياً (أفضل لمهمة اليوم)</option>
+            <option value="definition">التعريف الإنجليزي ← الكلمة</option>
+            <option value="cloze">ملء الفراغ في الجملة</option>
+            <option value="meaning">اختيار المعنى العربي</option>
+            <option value="listening">تحدي الاستماع (اسمع واختر)</option>
+            <option value="typing">كتابة الكلمة (تحدي قوي)</option>
+          </select>
+          <select id="quiz-count-select" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-indigo-300 focus:border-indigo-500 focus:outline-none">
+            <option value="5" selected>5 أسئلة (مهمة سريعة)</option>
+            <option value="10">10 أسئلة</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="combo-badge" class="hidden rounded-xl bg-amber-500/20 px-3 py-1.5 text-sm font-extrabold text-amber-300">Combo x2 🔥</span>
+          <span id="session-timer" class="en-text rounded-xl bg-slate-800 px-3 py-1.5 text-sm font-bold text-slate-300">00:00</span>
+          <button id="restart-sprint-btn" class="flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-700">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            <span>جلسة جديدة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="quiz-anchor" class="space-y-2 scroll-mt-20">
+        <div class="flex items-center justify-between text-sm text-slate-400">
+          <span id="quiz-progress-label" class="font-semibold">السؤال 1 من 5</span>
+          <span id="quiz-score-label" class="font-extrabold text-emerald-400">النتيجة: 0</span>
+        </div>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-l from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quiz-card" class="rounded-3xl border border-slate-800 bg-slate-900 p-5 shadow-xl sm:p-7">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-cat-badge" class="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">New</span>
+            <span id="q-level-badge" class="en-text rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300">B2</span>
+            <span id="q-type-badge" class="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">ملء الفراغ</span>
+            <span id="q-alt-badge" class="hidden rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">جملة إضافية للتثبيت</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="q-hint-btn" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm font-bold text-amber-300 transition hover:bg-slate-800">
+              <i data-lucide="lightbulb" class="h-4 w-4"></i>
+              <span>تلميح EN</span>
+            </button>
+            <button id="q-speak-word-btn" class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-sm font-bold text-indigo-300 transition hover:bg-slate-800">
+              <i data-lucide="volume-1" class="h-4 w-4"></i>
+              <span>الكلمة</span>
+            </button>
+            <button id="q-speak-btn" class="flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-sm font-bold text-sky-300 transition hover:bg-sky-500/25">
+              <i data-lucide="volume-2" class="h-4 w-4"></i>
+              <span>قراءة النص</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="q-instruction" class="mb-3 text-sm font-bold text-slate-300">اختر الكلمة المناسبة لإكمال الجملة:</p>
+        <div id="q-sentence" class="en-text mb-5 rounded-2xl border border-slate-800/90 bg-slate-950/80 p-5 text-xl font-medium leading-relaxed text-slate-100 sm:text-2xl"></div>
+
+        <!-- Before-Answer English-Only Definition Hint -->
+        <div id="q-hint-box" class="mb-4 hidden rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p id="q-hint-text" class="en-text text-base font-medium text-amber-200"></p>
+            <button id="q-speak-hint-btn" class="shrink-0 rounded-xl border border-amber-500/40 bg-amber-500/20 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/30">🔊 نطق التعريف</button>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Options -->
+        <div id="q-options" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+
+        <!-- Typing Input Mode -->
+        <div id="q-typing-wrap" class="hidden space-y-3">
+          <div class="flex flex-col gap-2.5 sm:flex-row">
+            <input id="q-typing-input" type="text" autocomplete="off" spellcheck="false" placeholder="اكتب الكلمة بالإنجليزية هنا..." class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3.5 text-lg text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+            <button id="q-typing-submit" class="shrink-0 rounded-xl bg-indigo-600 px-6 py-3.5 text-base font-bold text-white transition hover:bg-indigo-500">تحقق</button>
+          </div>
+        </div>
+
+        <!-- Post-Answer Feedback -->
+        <div id="q-feedback" class="mt-5 hidden rounded-2xl border p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <p id="q-feedback-title" class="text-lg font-extrabold"></p>
+              <p id="q-feedback-meaning" class="text-base font-bold text-emerald-300"></p>
+              <p id="q-feedback-common" class="text-sm text-slate-300"></p>
+            </div>
+            <button id="q-next-btn" class="shrink-0 rounded-xl bg-white px-6 py-3 text-base font-extrabold text-slate-950 transition hover:bg-slate-200">التالي ←</button>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+            <span class="text-xs font-bold text-amber-400">ترجمة الجملة كاملة:</span>
+            <p id="q-feedback-sent-ar" class="mt-1 text-base font-semibold text-slate-100"></p>
+          </div>
+
+          <div id="q-feedback-other-wrap" class="hidden rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+            <span class="text-xs font-bold text-indigo-300">كلمات أخرى مهمة في الجملة:</span>
+            <div id="q-feedback-other-list" class="mt-2 flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+            <span class="text-xs font-semibold text-slate-400">صنّف صعوبة الكلمة (لو مخترتش بتتحسب Easy):</span>
+            <div class="flex items-center gap-2">
+              <button id="rate-hard-btn" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-sm font-bold text-rose-300 transition hover:bg-rose-500/25">صعبة (Hard)</button>
+              <button id="rate-medium-btn" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-sm font-bold text-amber-300 transition hover:bg-amber-500/25">متوسطة (Medium)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sprint Complete Summary -->
+      <div id="quiz-summary" class="hidden rounded-3xl border border-emerald-500/30 bg-slate-900 p-6 text-center shadow-xl sm:p-8">
+        <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+          <i data-lucide="trophy" class="h-9 w-9"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white">أحسنت! خلصت الجلسة</h2>
+        <p id="summary-stats-text" class="mt-2 text-base text-slate-300"></p>
+        <div id="summary-missed-box" class="mt-5 hidden rounded-2xl border border-slate-800 bg-slate-950 p-4 text-right">
+          <p class="mb-2 text-sm font-bold text-rose-300">كلمات محتاجة مراجعة بجمل إضافية:</p>
+          <ul id="summary-missed-list" class="space-y-2 text-sm text-slate-200"></ul>
+        </div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="summary-retry-btn" class="rounded-xl bg-indigo-600 px-6 py-3 text-base font-bold text-white transition hover:bg-indigo-500">جلسة جديدة</button>
+          <button id="summary-weak-btn" class="rounded-xl border border-rose-500/40 bg-rose-500/15 px-6 py-3 text-base font-bold text-rose-200 transition hover:bg-rose-500/25">مراجعة الأخطاء والكلمات الصعبة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 60-SECOND SPEED MATCH (ARABIC OR DEFINITIONS) -->
+    <section id="view-speedmatch" class="hidden space-y-4">
+      <div class="rounded-3xl border border-slate-800 bg-slate-900 p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">تحدي الـ 60 ثانية (Speed Match)</h2>
+            <p class="text-sm text-slate-400">اختار الكلمة الإنجليزية ووصلها بمعناها أو تعريفها (مع نطق فوري)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sm-mode-select" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-sky-300 focus:outline-none">
+              <option value="ar">كلمة ↔ معنى عربي</option>
+              <option value="def">كلمة ↔ تعريف إنجليزي (Definition)</option>
+            </select>
+            <span id="sm-timer" class="en-text rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-base font-extrabold text-rose-300">60s</span>
+            <span id="sm-score" class="en-text rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-base font-extrabold text-emerald-300">0/6</span>
+            <button id="sm-start-btn" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500">ابدأ التحدي</button>
+          </div>
+        </div>
+
+        <div id="sm-board" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div id="sm-en-col" class="space-y-2.5"></div>
+          <div id="sm-target-col" class="space-y-2.5"></div>
+        </div>
+        <div id="sm-result-banner" class="mt-4 hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/15 p-4 text-center">
+          <p id="sm-result-title" class="text-lg font-extrabold text-emerald-300"></p>
+          <p id="sm-result-sub" class="mt-1 text-sm text-slate-200"></p>
+        </div>
+        <p id="sm-status" class="mt-4 text-center text-sm font-bold text-slate-400">اضغط "ابدأ التحدي" لبدء جولة 60 ثانية</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: FLASHCARDS (5-CARD DAILY MISSION + SM-2) -->
+    <section id="view-flashcards" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm">
+        <span class="font-bold text-slate-200">مهمة البطاقات اليومية: <span id="fc-mission-count" class="en-text text-amber-300">0 / 5</span></span>
+        <span id="fc-counter" class="en-text font-bold text-slate-300">1 / 1</span>
+      </div>
+
+      <div class="perspective-1000">
+        <div id="fc-card-inner" class="card-flip-inner relative min-h-[410px] w-full cursor-pointer">
+          <div class="card-face absolute inset-0 flex flex-col justify-between rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="fc-cat-badge" class="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">New</span>
+                <span id="fc-level-badge" class="en-text rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300">B2</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="fc-speak-word-btn" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm font-bold text-indigo-300 hover:bg-slate-700">الكلمة</button>
+                <button id="fc-speak-btn" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-sm font-bold text-sky-300 hover:bg-sky-500/25">الجملة</button>
+              </div>
+            </div>
+            <div class="my-auto py-4 text-center">
+              <p id="fc-word" class="en-text mb-3 text-3xl font-extrabold tracking-tight text-indigo-300 sm:text-4xl"></p>
+              <p id="fc-sentence" class="en-text text-lg leading-relaxed text-slate-100 sm:text-xl"></p>
+            </div>
+            <p class="text-center text-xs font-semibold text-slate-500">اضغط على البطاقة لإظهار المعنى والتعريف والترجمة</p>
+          </div>
+
+          <div class="card-face card-face-back absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-3xl border border-indigo-500/40 bg-slate-900 p-6 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span id="fc-pos" class="en-text rounded-full bg-slate-800 px-3 py-1 text-xs font-bold text-slate-300">verb</span>
+              <button id="fc-speak-def-btn" class="rounded-xl border border-sky-500/30 bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-sky-500/25">🔊 نطق التعريف</button>
+            </div>
+            <div class="my-auto space-y-2.5 py-2 text-right">
+              <p id="fc-meaning" class="text-center text-2xl font-extrabold text-emerald-300"></p>
+              <p id="fc-common" class="text-center text-sm text-slate-300"></p>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <p class="text-xs font-bold text-sky-400">التعريف (EN):</p>
+                <p id="fc-def" class="en-text mt-1 text-sm text-slate-200"></p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                <p class="text-xs font-bold text-amber-400">ترجمة الجملة:</p>
+                <p id="fc-sent-ar" class="mt-1 text-sm font-semibold text-slate-100"></p>
+              </div>
+              <div id="fc-extra-examples" class="en-text space-y-1.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-left text-sm text-slate-300"></div>
+            </div>
+            <p class="text-center text-xs text-slate-500">قيّم حفظك بالأسفل (أو اضغط "التالية / سهلة")</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <button data-srs="hard" class="srs-btn rounded-2xl border border-rose-500/30 bg-rose-500/10 py-3.5 text-sm font-bold text-rose-300 transition hover:bg-rose-500/20">صعبة (كررها)</button>
+        <button data-srs="medium" class="srs-btn rounded-2xl border border-amber-500/30 bg-amber-500/10 py-3.5 text-sm font-bold text-amber-300 transition hover:bg-amber-500/20">متوسطة</button>
+        <button data-srs="easy" class="srs-btn rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3.5 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/20">التالية / سهلة</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: LISTENING MODE (5-WORD DAILY MISSION + SM-2) -->
+    <section id="view-listen" class="hidden space-y-4">
+      <div class="rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">وضع الاستماع (مهمة اليوم: <span id="listen-mission-count" class="en-text text-sky-300">0/5</span>)</h2>
+            <p class="text-sm text-slate-400">مختار لك كلمات صعبة + كلمات جديدة في كل مرة بنظام التكرار المتباعد</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="listen-refresh-btn" class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-700">تحديث القائمة</button>
+            <button id="listen-play-all-btn" class="flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-sky-500">
+              <i data-lucide="play" class="h-4 w-4"></i>
+              <span>تشغيل مهمة اليوم (5)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="listen-now-playing" class="mb-5 rounded-2xl border border-sky-500/30 bg-slate-950 p-5 text-center">
+          <p class="mb-2 text-xs font-bold text-sky-400">الجملة الحالية</p>
+          <p id="listen-current-word" class="en-text mb-1 text-2xl font-extrabold text-indigo-300">—</p>
+          <p id="listen-current-def" class="en-text mb-2 text-sm text-sky-300"></p>
+          <p id="listen-current-sentence" class="en-text text-lg leading-relaxed text-slate-100 sm:text-xl">اضغط على أي جملة أو تشغيل مهمة اليوم لبدء الاستماع</p>
+          <p id="listen-current-meaning" class="mt-2 text-base font-bold text-emerald-300"></p>
+        </div>
+
+        <div id="listen-list" class="max-h-[460px] space-y-3 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REVERSO-STYLE WORD BANK -->
+    <section id="view-bank" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 min-w-[220px]">
+          <i data-lucide="search" class="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"></i>
+          <input id="bank-search" type="text" placeholder="ابحث عن كلمة إنجليزية أو معنى عربي أو جملة..." class="w-full rounded-2xl border border-slate-800 bg-slate-900 py-3 pr-12 pl-4 text-base text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <button id="bank-hide-mastered-btn" class="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-emerald-500">
+          <i data-lucide="eye-off" class="h-4 w-4"></i>
+          <span>إخفاء المتقنة</span>
+        </button>
+      </div>
+      <div id="bank-list" class="space-y-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Quick Import Modal with Auto-Translate -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">إضافة جملة أو كلمة جديدة</h3>
+        <button id="close-import-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3.5">
+        <div class="flex items-end justify-between gap-3">
+          <div class="flex-1">
+            <label class="mb-1 block text-sm font-semibold text-slate-400">التصنيف (زي Google Keep)</label>
+            <select id="imp-cat" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none">
+              <option value="new">New words</option>
+              <option value="medium">Medium words</option>
+              <option value="easy">Easy words</option>
+            </select>
+          </div>
+          <button id="imp-translate-btn" class="flex shrink-0 items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-sm font-bold text-sky-300 transition hover:bg-sky-500/25">
+            <i data-lucide="languages" class="h-4 w-4"></i>
+            <span>ترجمة تلقائية</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-semibold text-slate-400">الجملة بالإنجليزية</label>
+          <textarea id="imp-sentence" rows="2" placeholder="Example: A good strategy can help thwart any potential threats." class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-sm font-semibold text-slate-400">الكلمة المستهدفة</label>
+            <input id="imp-word" type="text" placeholder="thwart" class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-sm font-semibold text-slate-400">معنى الكلمة بالعربي</label>
+            <input id="imp-meaning" type="text" placeholder="يُحبط / يعرقل" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-semibold text-slate-400">ترجمة الجملة بالعربي</label>
+          <input id="imp-sentence-ar" type="text" placeholder="الترجمة الكاملة للجملة..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-semibold text-slate-400">التعريف بالإنجليزية (Definition)</label>
+          <input id="imp-def" type="text" placeholder="to prevent someone from accomplishing something" class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <p id="imp-error" class="hidden text-sm font-semibold text-rose-400"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-import-btn" class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800">إلغاء</button>
+          <button id="save-import-btn" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-500">حفظ وإضافة للتدريب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Backup Modal -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">المزامنة السحابية والنسخة الاحتياطية</h3>
+        <button id="close-backup-btn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-emerald-300">ربط المزامنة التلقائية (Google Sheets)</span>
+            <span id="sync-status-pill" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-300">غير مربوط</span>
+          </div>
+          <p class="text-xs text-slate-300">الصق رابط Web App من Google Apps Script هنا مرة واحدة على كل جهاز، وهيتم حفظ ومزامنة مستواك تلقائياً بين الموبايل والكمبيوتر.</p>
+          <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+          <div class="flex flex-wrap gap-2">
+            <button id="save-sync-url-btn" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500">حفظ وتفعيل المزامنة</button>
+            <button id="manual-sync-btn" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/25">مزامنة الآن</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-800 pt-3">
+          <p class="text-sm font-bold text-slate-200">النسخة الاحتياطية اليدوية (نص)</p>
+          <textarea id="backup-text" rows="4" class="en-text w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"></textarea>
+          <div class="flex flex-wrap justify-between gap-2">
+            <button id="copy-backup-btn" class="rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white hover:bg-sky-500">نسخ النسخة الاحتياطية</button>
+            <button id="restore-backup-btn" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-500">استعادة من النص</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-2xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-2xl"></div>
+
+  <script>
+    const INITIAL_ITEMS = [
+      // === NEW WORDS ===
+      {
+        id: "n1", cat: "new", word: "throes", pos: "noun (pl.)", level: "C2",
+        meaning: "سكرات / خضمّ أزمة شديدة",
+        commonMeanings: ["سكرات الموت (in the throes of death)", "خضمّ أزمة أو صراع عنيف"],
+        definition: "intense pain, struggle, or difficulty, especially during a major change or crisis.",
+        sentence: "They found a young man in the throes of death.",
+        sentenceAr: "عثروا على شاب في سكرات الموت.",
+        otherWords: [],
+        examples: [
+          { en: "The city was in the throes of a big storm.", ar: "كانت المدينة في خضمّ عاصفة كبيرة." },
+          { en: "Our company is in the throes of a major change.", ar: "تمر شركتنا الآن بخضمّ تغيير كبير." },
+          { en: "He was in the throes of finishing his new book.", ar: "كان منهمكاً بشدة في إنهاء كتابه الجديد." }
+        ]
+      },
+      {
+        id: "n2", cat: "new", word: "boulder", pos: "noun", level: "B2",
+        meaning: "صخرة ضخمة",
+        commonMeanings: ["صخرة كبيرة مستديرة أو ملساء"],
+        definition: "a very large rock that is bigger than a stone.",
+        sentence: "A massive boulder rolls down the mountain and slams into a car in China.",
+        sentenceAr: "صخرة ضخمة تتدحرج من الجبل وترتطم بقوة بسيارة في الصين.",
+        otherWords: [{ word: "massive", level: "B2", meaning: "ضخم جداً" }],
+        examples: [
+          { en: "We sat on a flat boulder near the river.", ar: "جلسنا على صخرة كبيرة مسطحة قرب النهر." },
+          { en: "A heavy boulder blocked the mountain road.", ar: "سدت صخرة ضخمة طريق الجبل." },
+          { en: "The kids tried to push the big boulder, but it did not move.", ar: "حاول الأطفال دفع الصخرة الكبيرة لكنها لم تتحرك." }
+        ]
+      },
+      {
+        id: "n3", cat: "new", word: "pull out", pos: "phrasal verb", level: "B2",
+        meaning: "ينسحب من",
+        commonMeanings: ["ينسحب من مكان أو حرب", "يتراجع عن اتفاق أو سباق"],
+        definition: "to leave a place or stop taking part in an agreement or event.",
+        sentence: "Yemeni forces pull out of Bab al-Mandeb.",
+        sentenceAr: "القوات اليمنية تنسحب من باب المندب.",
+        otherWords: [{ word: "forces", level: "B1", meaning: "قوات" }],
+        examples: [
+          { en: "Our team had to pull out of the match due to rain.", ar: "اضطر فريقنا للانسحاب من المباراة بسبب المطر." },
+          { en: "The company decided to pull out of the deal.", ar: "قررت الشركة الانسحاب من الصفقة." },
+          { en: "Soldiers will pull out of the area next week.", ar: "ستنسحب القوات من المنطقة الأسبوع المقبل." }
+        ]
+      },
+      {
+        id: "n4", cat: "new", word: "Strait", pos: "noun", level: "B2",
+        meaning: "مضيق بحري",
+        commonMeanings: ["ممر مائي ضيق بين بحرين"],
+        definition: "a narrow strip of sea connecting two larger areas of water.",
+        sentence: "Oil tankers hit sea mines in the Strait of Hormuz.",
+        sentenceAr: "ناقلات نفط تصطدم بألغام بحرية في مضيق هرمز.",
+        otherWords: [{ word: "tankers", level: "B2", meaning: "ناقلات نفط" }],
+        examples: [
+          { en: "Many ships pass through the narrow strait every day.", ar: "تمر سفن كثيرة عبر المضيق الضيق كل يوم." },
+          { en: "A bridge was built across the strait.", ar: "تم بناء جسر عبر المضيق." },
+          { en: "The boat sailed slowly through the strait.", ar: "أبحر القارب ببطء عبر المضيق." }
+        ]
+      },
+      {
+        id: "n5", cat: "new", word: "manoeuvred", pos: "verb", level: "C1",
+        meaning: "ناوَرَ / تحرك بمهارة",
+        commonMeanings: ["تحرك بمهارة في مكان ضيق", "ناوَرَ بذكاء للوصول لهدف"],
+        definition: "moved carefully and with skill, especially in a tight space or difficult situation.",
+        sentence: "He has manoeuvred out of tough situations to retain power.",
+        sentenceAr: "لقد ناوَرَ للخروج من مواقف صعبة للاحتفاظ بالسلطة.",
+        otherWords: [{ word: "retain", level: "B2", meaning: "يحتفظ بـ" }],
+        examples: [
+          { en: "She manoeuvred her car into the small parking space.", ar: "أدخلت سيارتها بمهارة في مكان الركن الصغير." },
+          { en: "The pilot manoeuvred the plane safely through the clouds.", ar: "وجّه الطيار الطائرة بأمان بين السحب." },
+          { en: "He manoeuvred the talk toward a better price.", ar: "وجّه الحديث بذكاء نحو سعر أفضل." }
+        ]
+      },
+      {
+        id: "n6", cat: "new", word: "thwarts", pos: "verb", level: "C1",
+        meaning: "يُحبط / يُفشل خطة",
+        commonMeanings: ["يُحبط هجوماً أو خطة", "يمنع شخصاً من تحقيق هدفه"],
+        definition: "stops someone from doing what they planned to do.",
+        sentence: "Bahrain thwarts a drone attack.",
+        sentenceAr: "البحرين تُحبط هجوماً بطائرة مسيّرة.",
+        otherWords: [],
+        examples: [
+          { en: "A strong lock often thwarts car thieves.", ar: "القفل القوي غالباً ما يُحبط لصوص السيارات." },
+          { en: "Bad weather sometimes thwarts our travel plans.", ar: "الطقس السيئ يُفشل خطط سفرنا أحياناً." },
+          { en: "Quick action thwarted the fire before it spread.", ar: "أحبط التدخل السريع الحريق قبل انتشاره." }
+        ]
+      },
+      {
+        id: "n7", cat: "new", word: "upholds", pos: "verb", level: "C1",
+        meaning: "يُؤيّد / يصون",
+        commonMeanings: ["يُؤيّد حكماً قضائياً", "يحافظ على مبدأ أو قانون"],
+        definition: "supports or confirms a law, rule, or court decision.",
+        sentence: "An Israeli court upholds the detention of a Palestinian activist.",
+        sentenceAr: "محكمة إسرائيلية تؤيّد احتجاز ناشط فلسطيني.",
+        otherWords: [{ word: "detention", level: "C1", meaning: "احتجاز" }],
+        examples: [
+          { en: "The high court upholds the rights of workers.", ar: "تؤيد المحكمة العليا حقوق العمال." },
+          { en: "Good judges always uphold the law fairly.", ar: "القضاة الجيدون يصونون القانون بعدل دائماً." },
+          { en: "The school upholds strict rules about safety.", ar: "تتمسك المدرسة بقواعد صارمة للسلامة." }
+        ]
+      },
+      {
+        id: "n8", cat: "new", word: "sift through", pos: "phrasal verb", level: "C1",
+        meaning: "ينقّب / يفرز بدقة",
+        commonMeanings: ["يفرز أوراقاً أو معلومات للبحث عن شيء مهم"],
+        definition: "to look carefully through a lot of things or information to find what you need.",
+        sentence: "They sift through the waste left behind by lithium miners.",
+        sentenceAr: "ينقّبون في المخلفات التي تركها عمال مناجم الليثيوم.",
+        otherWords: [],
+        examples: [
+          { en: "I need to sift through my old emails to find the receipt.", ar: "أحتاج أن أفرز رسائلي القديمة لأجد الإيصال." },
+          { en: "Police will sift through the files for clues.", ar: "ستفحص الشرطة الملفات بدقة بحثاً عن أدلة." },
+          { en: "We must sift through these photos and pick the best five.", ar: "يجب أن نفرز هذه الصور ونختار أفضل خمس." }
+        ]
+      },
+      {
+        id: "n9", cat: "new", word: "reviles", pos: "verb", level: "C2",
+        meaning: "يسبّ / يشتم بعنف",
+        commonMeanings: ["يهاجم شخصاً بألفاظ قاسية ومهينة"],
+        definition: "speaks or writes about someone in a very angry and insulting way.",
+        sentence: "Whoever reviles or disparages the Companions of the Prophet ﷺ has no share in Islam.",
+        sentenceAr: "من يسبّ أو ينتقص من أصحاب النبي ﷺ فليس له نصيب في الإسلام.",
+        otherWords: [{ word: "disparages", level: "C1", meaning: "ينتقص من قدر" }],
+        examples: [
+          { en: "The article reviles the lazy manager.", ar: "تنتقد المقالة المدير الكسول بأسلوب لاذع." },
+          { en: "Never revile people when you are angry.", ar: "لا تسبّ الناس أبداً عندما تكون غاضباً." },
+          { en: "Fans began to revile the referee after the bad call.", ar: "بدأ المشجعون يشتمون الحكم بعد القرار الخاطئ." }
+        ]
+      },
+      {
+        id: "n10", cat: "new", word: "bankruptcy", pos: "noun", level: "B2",
+        meaning: "إفلاس",
+        commonMeanings: ["فقدان المال وعدم القدرة على سداد الديون"],
+        definition: "the state of having no money left and being unable to pay debts.",
+        sentence: "We need alternative options that will thwart bankruptcy.",
+        sentenceAr: "نحتاج إلى خيارات بديلة تمنع الإفلاس.",
+        otherWords: [{ word: "alternative", level: "B2", meaning: "بديل" }],
+        examples: [
+          { en: "High costs pushed the small shop into bankruptcy.", ar: "دفعت التكاليف المرتفعة المتجر الصغير نحو الإفلاس." },
+          { en: "The new manager saved the factory from bankruptcy.", ar: "أنقذ المدير الجديد المصنع من الإفلاس." },
+          { en: "Thousands of jobs were lost after the bank's bankruptcy.", ar: "ضاعت آلاف الوظائف بعد إفلاس البنك." }
+        ]
+      },
+      {
+        id: "n11", cat: "new", word: "thoroughly", pos: "adverb", level: "B2",
+        meaning: "بشكل شامل ودقيق",
+        commonMeanings: ["بدقة كاملة", "تماماً"],
+        definition: "very carefully and completely, without missing any details.",
+        sentence: "They sift through their research thoroughly before submitting the final paper.",
+        sentenceAr: "يراجعون بحثهم بدقة كاملة قبل تسليم الورقة النهائية.",
+        otherWords: [],
+        examples: [
+          { en: "Wash the vegetables thoroughly before cooking.", ar: "اغسل الخضروات جيداً وبشكل كامل قبل الطبخ." },
+          { en: "The doctor checked my knee thoroughly.", ar: "فحص الطبيب ركبتي فحصاً دقيقاً." },
+          { en: "I thoroughly enjoyed our trip to the sea.", ar: "استمتعت تماماً برحلتنا إلى البحر." }
+        ]
+      },
+      {
+        id: "n12", cat: "new", word: "sustained", pos: "verb", level: "B2",
+        meaning: "أُصيب بـ / تعرّض لـ",
+        commonMeanings: ["تعرّض لإصابة أو ضرر", "حافظ على استمرار شيء"],
+        definition: "suffered an injury or damage; or kept something going over time.",
+        sentence: "Due to flying shrapnel, a woman and a young girl sustained minor injuries.",
+        sentenceAr: "بسبب الشظايا المتطايرة، أُصيبت امرأة وفتاة صغيرة بجروح طفيفة.",
+        otherWords: [{ word: "minor", level: "B1", meaning: "طفيفة" }],
+        examples: [
+          { en: "The car sustained heavy damage in the crash.", ar: "تعرّضت السيارة لأضرار كبيرة في الحادث." },
+          { en: "He sustained a leg injury during the game.", ar: "أُصيب في ساقه أثناء المباراة." },
+          { en: "Good food sustained the hikers on their long walk.", ar: "أمدّ الطعام الجيد المتنزهين بالقوة في رحلتهم الطويلة." }
+        ],
+        altMeanings: [
+          {
+            def: "kept something going steadily for a period of time.",
+            ar: "حافظ على استمرار شيء لفترة",
+            examples: [
+              { en: "She sustained her high speed until the finish line.", ar: "حافظت على سرعتها العالية حتى خط النهاية." },
+              { en: "Hope sustained the family through hard times.", ar: "حافظ الأمل على تماسك الأسرة في الأوقات الصعبة." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "n13", cat: "new", word: "divergent", pos: "adjective", level: "C1",
+        meaning: "متباينة / مختلفة",
+        commonMeanings: ["مختلفة أو تسير في اتجاهات متفرقة"],
+        definition: "different from each other or moving in different directions.",
+        sentence: "The leaders have divergent geopolitical goals and visions for the world order.",
+        sentenceAr: "يمتلك القادة أهدافاً ورؤى جيوسياسية متباينة للنظام العالمي.",
+        otherWords: [],
+        examples: [
+          { en: "The two friends have divergent tastes in music.", ar: "للصديقين أذواق متباينة في الموسيقى." },
+          { en: "Our team had divergent views on the new design.", ar: "كان لفريقنا آراء متباينة حول التصميم الجديد." },
+          { en: "The brothers took divergent paths after college.", ar: "سلك الأخوان مسارين مختلفين بعد الجامعة." }
+        ]
+      },
+      {
+        id: "n14", cat: "new", word: "revile", pos: "verb", level: "C2",
+        meaning: "يهاجم بالسبّ / يشتم",
+        commonMeanings: ["يشتم أو ينتقد بقسوة شديدة"],
+        definition: "to criticize someone angrily using harsh and insulting words.",
+        sentence: "The trolls on social media constantly revile public figures for no reason.",
+        sentenceAr: "يهاجم المتصيدون على مواقع التواصل الشخصيات العامة بالسبّ باستمرار بلا سبب.",
+        otherWords: [],
+        examples: [
+          { en: "Some users revile anyone who shares a different view.", ar: "يشتم بعض المستخدمين كل من يشارك رأياً مختلفاً." },
+          { en: "People used to revile the idea, but now they love it.", ar: "اعتاد الناس مهاجمة الفكرة بقسوة، أما الآن فيحبونها." },
+          { en: "Do not revile people behind their backs.", ar: "لا تسبّ الناس من وراء ظهورهم." }
+        ]
+      },
+      {
+        id: "n15", cat: "new", word: "disparage", pos: "verb", level: "C1",
+        meaning: "ينتقص من شأن / يزدري",
+        commonMeanings: ["يقلل من قيمة شخص أو عمل"],
+        definition: "to speak about someone or something as if they have little value.",
+        sentence: "Don't let the critics disparage your unique perspective on this matter.",
+        sentenceAr: "لا تدع النقاد ينتقصون من وجهة نظرك الفريدة في هذا الأمر.",
+        otherWords: [{ word: "perspective", level: "B2", meaning: "وجهة نظر" }],
+        examples: [
+          { en: "A good teacher will never disparage a student's effort.", ar: "المعلم الجيد لا يقلل أبداً من جهد الطالب." },
+          { en: "He tried to disparage his teammate's idea.", ar: "حاول التقليل من شأن فكرة زميله." },
+          { en: "It is unfair to disparage people without knowing their story.", ar: "من غير العدل التقليل من شأن الناس دون معرفة قصتهم." }
+        ]
+      },
+      {
+        id: "n16", cat: "new", word: "potential", pos: "adjective", level: "B2",
+        meaning: "محتمل / كامن",
+        commonMeanings: ["محتمل الحدوث مستقبلاً", "إمكانات أو قدرات كامنة (كاسم)"],
+        definition: "possible or likely to happen or develop in the future.",
+        sentence: "A good strategy can help thwart any potential threats.",
+        sentenceAr: "الاستراتيجية الجيدة تساعد في إحباط أي تهديدات محتملة.",
+        otherWords: [],
+        examples: [
+          { en: "We checked the house for any potential problems.", ar: "فحصنا المنزل بحثاً عن أي مشاكل محتملة." },
+          { en: "She is a potential winner of the race.", ar: "إنها فائزة محتملة في السباق." },
+          { en: "Always think about the potential risks before driving fast.", ar: "فكر دائماً في المخاطر المحتملة قبل القيادة بسرعة." }
+        ],
+        altMeanings: [
+          {
+            def: "(noun) natural ability or qualities that can develop and lead to future success.",
+            ar: "إمكانات / قدرات كامنة",
+            examples: [
+              { en: "This young player has great potential.", ar: "هذا اللاعب الشاب لديه إمكانات كبيرة." },
+              { en: "You haven't reached your full potential yet.", ar: "لم تصل إلى كامل قدراتك بعد." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "n17", cat: "new", word: "testament", pos: "noun", level: "C1",
+        meaning: "شهادة / دليل قاطع",
+        commonMeanings: ["دليل حيّ على نجاح أو صفة"],
+        definition: "clear proof or evidence that something is true or exists.",
+        sentence: "That's the power of hope, a testament to our faith and resilience.",
+        sentenceAr: "تلك هي قوة الأمل، وشهادة حيّة على إيماننا وصمودنا.",
+        otherWords: [{ word: "resilience", level: "C1", meaning: "صمود/مرونة" }],
+        examples: [
+          { en: "Her high grades are a testament to her hard work.", ar: "درجاتها العالية دليل قاطع على اجتهادها." },
+          { en: "This old bridge is a testament to smart building.", ar: "هذا الجسر القديم شاهد على البناء الذكي." },
+          { en: "His calm reply is a testament to his patience.", ar: "رده الهادئ دليل على صبره." }
+        ]
+      },
+      {
+        id: "n18", cat: "new", word: "embankment", pos: "noun", level: "C1",
+        meaning: "ساتر أو سد ترابي",
+        commonMeanings: ["جدار أو ردم من التراب أو الحجر لمنع المياه أو لحمل طريق"],
+        definition: "a raised wall of earth or stone built to hold back water or support a road.",
+        sentence: "He blocks the road with an earthen embankment.",
+        sentenceAr: "يسدّ الطريق بساتر ترابي.",
+        otherWords: [],
+        examples: [
+          { en: "The embankment kept the river water out of the town.", ar: "منع الساتر الترابي مياه النهر من دخول البلدة." },
+          { en: "Workers repaired the sandy embankment after the rain.", ar: "أصلح العمال الساتر الرملي بعد المطر." },
+          { en: "Children climbed up the grassy embankment.", ar: "تسلق الأطفال التل الترابي العشبي." }
+        ]
+      },
+      {
+        id: "n19", cat: "new", word: "aftermath", pos: "noun", level: "C1",
+        meaning: "تداعيات / آثار ما بعد الحدث",
+        commonMeanings: ["الفترة والنتائج التي تعقب كارثة أو حرباً"],
+        definition: "the period and results that follow an unpleasant event such as a war or storm.",
+        sentence: "People witnessed the aftermath of an Israeli occupation drone strike targeting a group of civilians.",
+        sentenceAr: "شهد الناس تداعيات غارة مسيّرة للاحتلال استهدفت مجموعة من المدنيين.",
+        otherWords: [],
+        examples: [
+          { en: "Volunteers helped clean the streets in the aftermath of the flood.", ar: "ساعد المتطوعون في تنظيف الشوارع بعد الفيضان." },
+          { en: "Food prices rose in the aftermath of the war.", ar: "ارتفعت أسعار الطعام في أعقاب الحرب." },
+          { en: "The family stayed strong in the aftermath of the fire.", ar: "ظلت الأسرة متماسكة بعد الحريق." }
+        ]
+      },
+      {
+        id: "n20", cat: "new", word: "assaulted", pos: "verb", level: "B2",
+        meaning: "اعتُدي عليه جسدياً",
+        commonMeanings: ["هاجم شخصاً جسدياً بعنف"],
+        definition: "attacked someone physically in a violent way.",
+        sentence: "He was assaulted by settler militias during an attack on the town.",
+        sentenceAr: "تعرّض للاعتداء من قِبَل ميليشيات المستوطنين أثناء هجوم على البلدة.",
+        otherWords: [],
+        examples: [
+          { en: "A man was assaulted outside the train station.", ar: "تعرّض رجل للاعتداء خارج محطة القطار." },
+          { en: "Police arrested the person who assaulted the driver.", ar: "ألقت الشرطة القبض على الشخص الذي اعتدى على السائق." },
+          { en: "Nobody should ever be assaulted for speaking the truth.", ar: "لا ينبغي أن يُعتدى على أحد لقوله الحقيقة." }
+        ]
+      },
+      {
+        id: "n21", cat: "new", word: "deployment", pos: "noun", level: "C1",
+        meaning: "نشر قوات أو معدات",
+        commonMeanings: ["إرسال ونشر الجنود أو المعدات لمهمة", "تشغيل نظام أو برنامج جديد"],
+        definition: "moving soldiers, workers, or equipment into place so they are ready for action.",
+        sentence: "The exercise involves gunfire and the deployment of gliders, while tanks are firing shells toward Talat al-Rais.",
+        sentenceAr: "يتضمن التمرين إطلاق نار ونشر طائرات شراعية، بينما تطلق الدبابات قذائف باتجاه تلة الريس.",
+        otherWords: [],
+        examples: [
+          { en: "The fast deployment of rescue teams saved many people.", ar: "أنقذ النشر السريع لفرق الإنقاذ أرواح كثيرين." },
+          { en: "The army announced the deployment of extra trucks.", ar: "أعلن الجيش نشر شاحنات إضافية." },
+          { en: "Solar power deployment is growing quickly this year.", ar: "ينمو نشر الطاقة الشمسية بسرعة هذا العام." }
+        ]
+      },
+
+      // === MEDIUM WORDS ===
+      {
+        id: "m1", cat: "medium", word: "dispute", pos: "noun", level: "B2",
+        meaning: "نزاع / خلاف",
+        commonMeanings: ["خلاف أو نزاع رسمي/قانوني", "يُشكك أو يجادل في أمر (كفعل)"],
+        definition: "a serious disagreement or argument between two people or groups.",
+        sentence: "Her first husband returned and raised a dispute over the marriage before ʿUmar ibn al-Khaṭṭāb.",
+        sentenceAr: "عاد زوجها الأول ورفع نزاعاً حول الزواج أمام عمر بن الخطاب رضي الله عنه.",
+        otherWords: [],
+        examples: [
+          { en: "The two neighbours ended their dispute over the fence.", ar: "أنهى الجاران نزاعهما حول السور." },
+          { en: "A pay dispute caused workers to stop working.", ar: "تسبب نزاع حول الأجور في توقف العمال عن العمل." },
+          { en: "They solved the land dispute in court.", ar: "حلّوا نزاع الأرض في المحكمة." }
+        ]
+      },
+      {
+        id: "m2", cat: "medium", word: "reckoning", pos: "noun", level: "C1",
+        meaning: "حساب / لحظة محاسبة",
+        commonMeanings: ["وقت المحاسبة ودفع ثمن الأخطاء", "حساب أو تقدير"],
+        definition: "a moment when past mistakes are judged and people must face the results.",
+        sentence: "A rape conviction for the actor leads to a reckoning for the media that kept him in the spotlight.",
+        sentenceAr: "إدانة الممثل تقود إلى محاسبة لوسائل الإعلام التي أبقته تحت الأضواء.",
+        otherWords: [{ word: "conviction", level: "C1", meaning: "إدانة" }],
+        examples: [
+          { en: "Every careless choice brings a day of reckoning.", ar: "كل اختيار متهور يجلب يوم محاسبة." },
+          { en: "The scandal led to a reckoning inside the company.", ar: "قادت الفضيحة إلى وقفة محاسبة داخل الشركة." },
+          { en: "By my reckoning, we have two hours left before sunset.", ar: "بحسب تقديري، تبقى لنا ساعتان قبل الغروب." }
+        ]
+      },
+      {
+        id: "m3", cat: "medium", word: "dismisses", pos: "verb", level: "B2",
+        meaning: "يُقيل / يرفض فكرة",
+        commonMeanings: ["يُقيل موظفاً من عمله", "يرفض فكرة أو كلاماً باعتباره غير مهم"],
+        definition: "removes someone from a job; or refuses to take an idea seriously.",
+        sentence: "Saudi Arabia dismisses the commander of coalition forces.",
+        sentenceAr: "السعودية تُقيل قائد قوات التحالف.",
+        otherWords: [],
+        examples: [
+          { en: "The manager never dismisses a worker without a clear reason.", ar: "لا يُقيل المدير عاملاً أبداً دون سبب واضح." },
+          { en: "He always dismisses my advice as silly.", ar: "يرفض نصيحتي دائماً باعتبارها سخيفة." },
+          { en: "The teacher dismisses the class at two o'clock.", ar: "ينهي المعلم الحصة ويصرف الطلاب الساعة الثانية." }
+        ],
+        altMeanings: [
+          {
+            def: "decides that an idea, claim, or suggestion is not worth considering.",
+            ar: "يرفض فكرة أو ادعاءً",
+            examples: [
+              { en: "She dismisses the rumour with a quick smile.", ar: "ترفض الشائعة بابتسامة سريعة." },
+              { en: "Don't dismiss his plan before reading it.", ar: "لا ترفض خطته قبل قراءتها." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "m4", cat: "medium", word: "alleging", pos: "verb", level: "C1",
+        meaning: "مدّعياً / زاعماً",
+        commonMeanings: ["يدّعي أن شخصاً ارتكب خطأً قبل إثباته رسمياً"],
+        definition: "claiming that someone did something wrong, without having proved it yet.",
+        sentence: "The auditors filed a report alleging a lack of safeguards.",
+        sentenceAr: "قدّم المدققون تقريراً يزعم وجود نقص في الضمانات الوقائية.",
+        otherWords: [],
+        examples: [
+          { en: "Buyers wrote a letter alleging hidden costs.", ar: "كتب المشترون خطاباً يدّعون فيه وجود تكاليف خفية." },
+          { en: "He spoke to the press, alleging unfair treatment at work.", ar: "تحدث للصحافة مدّعياً وجود معاملة غير عادلة في العمل." },
+          { en: "The complaint was filed alleging noisy neighbours.", ar: "قُدّمت الشكوى بدعوى إزعاج الجيران." }
+        ]
+      },
+      {
+        id: "m5", cat: "medium", word: "scavenge", pos: "verb", level: "C1",
+        meaning: "ينقّب عن بقايا",
+        commonMeanings: ["يبحث وسط المهملات عن أشياء صالحة", "يبحث عن بقايا طعام (للحيوانات)"],
+        definition: "to search through waste or unwanted things to find something useful or food.",
+        sentence: "A report shows how women scavenge scraps from lithium mines.",
+        sentenceAr: "يوضح تقرير كيف تنقّب النساء عن البقايا في مناجم الليثيوم.",
+        otherWords: [],
+        examples: [
+          { en: "Birds scavenge for bread crumbs in the park.", ar: "تبحث الطيور عن فتات الخبز في الحديقة." },
+          { en: "Poor workers scavenge metal parts to sell them.", ar: "يجمع العمال الفقراء قطع المعدن لبيعها." },
+          { en: "Foxes often scavenge near campsites at night.", ar: "غالباً ما تبحث الثعالب عن بقايا الطعام قرب المخيمات ليلاً." }
+        ]
+      },
+      {
+        id: "m6", cat: "medium", word: "incitement", pos: "noun", level: "C1",
+        meaning: "تحريض",
+        commonMeanings: ["دفع الناس وتشجيعهم على العنف أو الكراهية"],
+        definition: "the act of encouraging people to commit violent or illegal acts.",
+        sentence: "There is a strict prohibition against incitement to discriminate or harass.",
+        sentenceAr: "يوجد حظر صارم ضد التحريض على التمييز أو المضايقة.",
+        otherWords: [],
+        examples: [
+          { en: "The website removes posts containing incitement to hate.", ar: "يحذف الموقع المنشورات التي تحتوي على تحريض على الكراهية." },
+          { en: "Incitement to violence is against the law.", ar: "التحريض على العنف مخالف للقانون." },
+          { en: "His speech was seen as direct incitement.", ar: "اعتُبر خطابه تحريضاً مباشراً." }
+        ]
+      },
+      {
+        id: "m7", cat: "medium", word: "reckon", pos: "verb", level: "B2",
+        meaning: "أظن / أعتقد",
+        commonMeanings: ["يظن أو يعتقد", "يحسب أو يقدّر رقماً"],
+        definition: "to think or suppose that something is true.",
+        sentence: "I don't reckon she's too keen on being here.",
+        sentenceAr: "لا أظن أنها متحمسة كثيراً للبقاء هنا.",
+        otherWords: [{ word: "keen on", level: "B2", meaning: "متحمس لـ" }],
+        examples: [
+          { en: "I reckon it will rain later this evening.", ar: "أظن أنها ستمطر لاحقاً هذا المساء." },
+          { en: "When do you reckon they will arrive?", ar: "متى تظن أنهم سيصلون؟" },
+          { en: "We reckon the repair will cost about fifty dollars.", ar: "نقدّر أن الإصلاح سيكلف حوالي خمسين دولاراً." }
+        ]
+      },
+      {
+        id: "m8", cat: "medium", word: "uphold", pos: "verb", level: "C1",
+        meaning: "يصون / يدعم مبدأ",
+        commonMeanings: ["يدافع عن مبدأ أو قانون", "يثبّت حكماً قضائياً"],
+        definition: "to support, defend, or keep a law, promise, or principle alive.",
+        sentence: "They uphold the concept of a fair trial.",
+        sentenceAr: "هم يصونون مبدأ المحاكمة العادلة.",
+        otherWords: [],
+        examples: [
+          { en: "Police officers must uphold the law.", ar: "يجب على ضباط الشرطة صون القانون." },
+          { en: "We will uphold our promise to help you.", ar: "سنفي بوعدنا بمساعدتك." },
+          { en: "The judge decided to uphold the earlier ruling.", ar: "قرر القاضي تأييد الحكم السابق." }
+        ]
+      },
+      {
+        id: "m9", cat: "medium", word: "innovator", pos: "noun", level: "B2",
+        meaning: "مُبتدِع / مبتكر",
+        commonMeanings: ["مبتكر لأفكار وطرق جديدة", "مُبتدِع (في السياق الديني)"],
+        definition: "someone who creates or introduces new ideas, methods, or things.",
+        sentence: "Whoever dislikes him or mentions his fault is considered an innovator.",
+        sentenceAr: "من يبغضه أو يذكر عيبه يُعدّ مبتدعاً.",
+        otherWords: [],
+        examples: [
+          { en: "He is famous as a great innovator in clean energy.", ar: "هو مشهور كمبتكر عظيم في الطاقة النظيفة." },
+          { en: "Every innovator tries things nobody tried before.", ar: "كل مبتكر يجرب أشياء لم يجربها أحد من قبل." },
+          { en: "The young engineer became a leading innovator at work.", ar: "أصبح المهندس الشاب مبتكراً رائداً في عمله." }
+        ]
+      },
+      {
+        id: "m10", cat: "medium", word: "incite", pos: "verb", level: "C1",
+        meaning: "يُحرّض / يُؤجج",
+        commonMeanings: ["يثير الغضب أو يحرض على الشغب"],
+        definition: "to encourage someone to do something violent, angry, or unlawful.",
+        sentence: "They used social media to incite anger among the local community.",
+        sentenceAr: "استخدموا مواقع التواصل الاجتماعي لتأجيج الغضب بين أفراد المجتمع المحلي.",
+        otherWords: [],
+        examples: [
+          { en: "False news can incite fear among people.", ar: "الأخبار الكاذبة قد تثير الخوف بين الناس." },
+          { en: "He was warned not to incite trouble at the match.", ar: "تم تحذيره من إثارة الشغب في المباراة." },
+          { en: "Loud rumours tried to incite anger in the town.", ar: "حاولت الشائعات تأجيج الغضب في البلدة." }
+        ]
+      },
+      {
+        id: "m11", cat: "medium", word: "sustain", pos: "verb", level: "B2",
+        meaning: "يديم / يتحمل",
+        commonMeanings: ["يحافظ على استمرار شيء", "يتحمل ضغطاً أو مشقة"],
+        definition: "to keep something alive or going; or to bear something difficult without failing.",
+        sentence: "The energy we use can sustain our planet, or destroy it.",
+        sentenceAr: "الطاقة التي نستخدمها يمكن أن تحافظ على كوكبنا أو تدمره.",
+        otherWords: [],
+        examples: [
+          { en: "Clean water is needed to sustain all life.", ar: "الماء النظيف ضروري لاستمرار كل أشكال الحياة." },
+          { en: "A light meal will sustain you until dinner.", ar: "وجبة خفيفة ستمنحك الطاقة حتى العشاء." },
+          { en: "It is hard to sustain high focus for four hours.", ar: "من الصعب الحفاظ على تركيز عالٍ لأربع ساعات." }
+        ]
+      },
+      {
+        id: "m12", cat: "medium", word: "diverse", pos: "adjective", level: "B2",
+        meaning: "متنوع",
+        commonMeanings: ["مختلف ومتعدد الأشكال والخلفيات"],
+        definition: "including many different types of people or things.",
+        sentence: "The environmental study showed that an acre can sustain diverse wildlife.",
+        sentenceAr: "أظهرت الدراسة البيئية أن الفدان الواحد يمكنه احتضان حياة برية متنوعة.",
+        otherWords: [],
+        examples: [
+          { en: "Our office has a diverse team from five countries.", ar: "يضم مكتبنا فريقاً متنوعاً من خمس دول." },
+          { en: "The market sells diverse fruits and spices.", ar: "يبيع السوق فواكه وتوابل متنوعة." },
+          { en: "People have diverse opinions about the new rule.", ar: "للناس آراء متنوعة حول القاعدة الجديدة." }
+        ]
+      },
+      {
+        id: "m13", cat: "medium", word: "threats", pos: "noun (pl.)", level: "B1",
+        meaning: "تهديدات",
+        commonMeanings: ["تهديدات بالأذى", "مخاطر محتملة"],
+        definition: "warnings that someone will harm you; or things that can cause danger.",
+        sentence: "A good strategy can help thwart any potential threats.",
+        sentenceAr: "الاستراتيجية الجيدة تساعد في إحباط أي تهديدات محتملة.",
+        otherWords: [],
+        examples: [
+          { en: "He ignored the angry threats and stayed calm.", ar: "تجاهل التهديدات الغاضبة وبقي هادئاً." },
+          { en: "Strong passwords protect your phone from online threats.", ar: "كلمات المرور القوية تحمي هاتفك من التهديدات الرقمية." },
+          { en: "Dry weather brings threats of forest fires.", ar: "يجلب الطقس الجاف مخاطر حرائق الغابات." }
+        ]
+      },
+      {
+        id: "m14", cat: "medium", word: "shrapnel", pos: "noun", level: "C1",
+        meaning: "شظايا متفجرات",
+        commonMeanings: ["قطع معدنية صغيرة تتطاير عند انفجار قنبلة أو قذيفة"],
+        definition: "small metal pieces thrown out when a bomb or shell explodes.",
+        sentence: "Doctors removed pieces of shrapnel from the soldier's leg during surgery.",
+        sentenceAr: "أزال الأطباء قطعاً من الشظايا من ساق الجندي أثناء الجراحة.",
+        otherWords: [],
+        examples: [
+          { en: "The wall was full of holes from flying shrapnel.", ar: "كان الجدار مليئاً بالثقوب من الشظايا المتطايرة." },
+          { en: "Car glass broke due to the shrapnel.", ar: "تحطم زجاج السيارة بسبب الشظايا." },
+          { en: "Heavy vests protect medics from shrapnel.", ar: "تحمي السترات الثقيلة المسعفين من الشظايا." }
+        ]
+      },
+      {
+        id: "m15", cat: "medium", word: "stress", pos: "noun", level: "B1",
+        meaning: "ضغط نفسي / توتر",
+        commonMeanings: ["ضغط نفسي أو إجهاد", "يُشدد أو يؤكد على نقطة (كفعل)"],
+        definition: "worry and nervous tension caused by difficult situations or heavy work.",
+        sentence: "We cannot sustain this level of stress without taking breaks.",
+        sentenceAr: "لا يمكننا تحمّل هذا المستوى من الضغط دون أخذ فترات راحة.",
+        otherWords: [],
+        examples: [
+          { en: "Walking outside helps me reduce daily stress.", ar: "المشي في الخارج يساعدني على تقليل التوتر اليومي." },
+          { en: "Too much work causes stress and poor sleep.", ar: "العمل الزائد يسبب الضغط النفسي وقلة النوم." },
+          { en: "Take a deep breath when you feel stress.", ar: "خذ نفساً عميقاً عندما تشعر بالتوتر." }
+        ],
+        altMeanings: [
+          {
+            def: "(verb) to give special importance or attention to a point or word.",
+            ar: "يُشدد / يؤكد على",
+            examples: [
+              { en: "I want to stress how important safety is.", ar: "أريد أن أؤكد على مدى أهمية السلامة." },
+              { en: "The teacher stressed the last syllable of the word.", ar: "شدد المعلم على المقطع الأخير من الكلمة." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "m16", cat: "medium", word: "endured", pos: "verb", level: "B2",
+        meaning: "تحمّل / قاسى",
+        commonMeanings: ["صبر وتحمّل ألماً أو صعوبة", "دام وبقي لوقت طويل"],
+        definition: "suffered something painful or hard with patience; or lasted for a long time.",
+        sentence: "The humanitarian suffering endured by Palestinians continues to grow.",
+        sentenceAr: "المعاناة الإنسانية التي يتكبدها الفلسطينيون مستمرة في التفاقم.",
+        otherWords: [],
+        examples: [
+          { en: "The runners endured heavy rain until the end.", ar: "تحمّل العدّاؤون المطر الغزير حتى النهاية." },
+          { en: "She endured the long wait without a single complaint.", ar: "تحمّلت الانتظار الطويل دون شكوى واحدة." },
+          { en: "Their friendship endured for more than thirty years.", ar: "استمرت صداقتهما لأكثر من ثلاثين عاماً." }
+        ]
+      },
+
+      // === EASY WORDS ===
+      {
+        id: "e1", cat: "easy", word: "harass", pos: "verb", level: "B2",
+        meaning: "يضايق / يتحرش",
+        commonMeanings: ["يضايق شخصاً بشكل متكرر ومزعج"],
+        definition: "to bother, annoy, or threaten someone repeatedly.",
+        sentence: "Jericho settlers harass an Al Jazeera reporter after stealing a Palestinian home.",
+        sentenceAr: "مستوطنو أريحا يضايقون مراسل الجزيرة بعد الاستيلاء على منزل فلسطيني.",
+        otherWords: [],
+        examples: [
+          { en: "Do not harass animals in the park.", ar: "لا تضايق الحيوانات في الحديقة." },
+          { en: "He blocked the number that used to harass him.", ar: "حظر الرقم الذي اعتاد مضايقته." },
+          { en: "The law stops bosses from trying to harass workers.", ar: "يمنع القانون المديرين من مضايقة العمال." }
+        ]
+      },
+      {
+        id: "e2", cat: "easy", word: "concern", pos: "noun", level: "B1",
+        meaning: "همّ / اهتمام / قلق",
+        commonMeanings: ["اهتمام أو أولوية", "قلق بشأن شيء"],
+        definition: "something that matters to you; or a feeling of worry about something.",
+        sentence: "Let not your concern be merely reaching the end of the surah.",
+        sentenceAr: "لا يكن همّك مجرد الوصول إلى نهاية السورة.",
+        otherWords: [],
+        examples: [
+          { en: "My main concern is the safety of my family.", ar: "همّي الأساسي هو سلامة أسرتي." },
+          { en: "There is growing concern about rising food prices.", ar: "هناك قلق متزايد بشأن ارتفاع أسعار الطعام." },
+          { en: "Thank you for your kind concern.", ar: "شكراً على اهتمامك اللطيف." }
+        ]
+      },
+      {
+        id: "e3", cat: "easy", word: "abundantly", pos: "adverb", level: "B2",
+        meaning: "بكثرة / بغزارة",
+        commonMeanings: ["بوفرة كبيرة", "بوضوح تام (abundantly clear)"],
+        definition: "in very large amounts; more than enough.",
+        sentence: "Seek Allah's forgiveness abundantly.",
+        sentenceAr: "أكثروا من الاستغفار وطلب المغفرة من الله.",
+        otherWords: [],
+        examples: [
+          { en: "Fresh water flows abundantly in that valley.", ar: "تتدفق المياه العذبة بغزارة في ذلك الوادي." },
+          { en: "Olive trees grow abundantly here.", ar: "تنمو أشجار الزيتون بوفرة هنا." },
+          { en: "It became abundantly clear that he was right.", ar: "أصبح واضحاً تماماً أنه كان على حق." }
+        ]
+      },
+      {
+        id: "e4", cat: "easy", word: "humility", pos: "noun", level: "B2",
+        meaning: "تواضع",
+        commonMeanings: ["التواضع وعدم التكبر"],
+        definition: "the quality of being modest and not thinking you are better than others.",
+        sentence: "Lowering the wing of humility to people is a sign of noble character.",
+        sentenceAr: "خفض جناح التواضع للناس علامة على نُبل الأخلاق.",
+        otherWords: [],
+        examples: [
+          { en: "He thanked everyone with true humility.", ar: "شكر الجميع بتواضع حقيقي." },
+          { en: "Great leaders show strength together with humility.", ar: "يُظهر القادة العظماء القوة مع التواضع." },
+          { en: "She accepted the prize with quiet humility.", ar: "تقبّلت الجائزة بتواضع هادئ." }
+        ]
+      },
+      {
+        id: "e5", cat: "easy", word: "unveiled", pos: "verb", level: "B2",
+        meaning: "كشف النقاب عن / أعلن",
+        commonMeanings: ["أعلن عن شيء جديد لأول مرة رسمياً"],
+        definition: "showed or announced a new plan or product to the public for the first time.",
+        sentence: "He has unveiled a new military deal with Venezuela.",
+        sentenceAr: "كشف النقاب عن صفقة عسكرية جديدة مع فنزويلا.",
+        otherWords: [],
+        examples: [
+          { en: "The phone maker unveiled a new battery yesterday.", ar: "كشفت شركة الهواتف أمس عن بطارية جديدة." },
+          { en: "The mayor unveiled plans for a new city park.", ar: "كشف رئيس البلدية عن خطط لحديقة جديدة." },
+          { en: "They unveiled the statue in front of a big crowd.", ar: "أزاحوا الستار عن التمثال أمام حشد كبير." }
+        ]
+      },
+      {
+        id: "e6", cat: "easy", word: "bankrupt", pos: "verb", level: "B2",
+        meaning: "يُفلس",
+        commonMeanings: ["يُفلس مالياً", "مُفلس (كصفة)"],
+        definition: "to cause someone or a company to run out of money and fail to pay debts.",
+        sentence: "The failed investment strategy will likely bankrupt dozens of investors very soon.",
+        sentenceAr: "من المرجح أن تُفلس استراتيجية الاستثمار الفاشلة عشرات المستثمرين قريباً جداً.",
+        otherWords: [],
+        examples: [
+          { en: "Bad spending habits can bankrupt a business.", ar: "عادات الإنفاق السيئة قد تُفلس أي مشروع." },
+          { en: "The store went bankrupt after sales dropped.", ar: "أفلس المتجر بعد انخفاض المبيعات." },
+          { en: "Rising rent nearly bankrupted the small cafe.", ar: "كاد ارتفاع الإيجار أن يُفلس المقهى الصغير." }
+        ]
+      },
+      {
+        id: "e7", cat: "easy", word: "recitation", pos: "noun", level: "B2",
+        meaning: "تلاوة",
+        commonMeanings: ["تلاوة القرآن", "إلقاء قصيدة غيباً"],
+        definition: "reading or speaking a text, poem, or scripture aloud, often from memory.",
+        sentence: "The Qur'an was revealed to be acted upon, but people took its recitation as the action.",
+        sentenceAr: "أُنزل القرآن ليُعمل به، فاتخذ الناس تلاوته عملاً.",
+        otherWords: [],
+        examples: [
+          { en: "His calm recitation of the Qur'an moved everyone.", ar: "أثّرت تلاوته الهادئة للقرآن في الجميع." },
+          { en: "The student won first place for her poem recitation.", ar: "فازت الطالبة بالمركز الأول في إلقاء القصيدة." },
+          { en: "Daily recitation helps you remember the verses.", ar: "التلاوة اليومية تساعدك على تثبيت الآيات." }
+        ]
+      },
+      {
+        id: "e8", cat: "easy", word: "vicinity", pos: "noun", level: "C1",
+        meaning: "محيط / جوار",
+        commonMeanings: ["المنطقة القريبة أو المحيطة بمكان"],
+        definition: "the area around or very near a particular place.",
+        sentence: "Drone strikes targeted the vicinity of the slaughterhouse area south of Khan Younis.",
+        sentenceAr: "استهدفت غارات المسيّرات محيط منطقة المسلخ جنوب خان يونس.",
+        otherWords: [],
+        examples: [
+          { en: "There are two good schools in the vicinity of our house.", ar: "توجد مدرستان جيدتان في محيط منزلنا." },
+          { en: "No cars are allowed in the vicinity of the park.", ar: "لا يُسمح بدخول السيارات في جوار الحديقة." },
+          { en: "Police searched the immediate vicinity for clues.", ar: "فتّشت الشرطة المحيط المباشر بحثاً عن أدلة." }
+        ]
+      }
+    ];
+
+    // Seeded from user's latest backup (gemvocab.txt)
+    const SEED_USER_BACKUP = {
+      updatedAt: 1796481092132,
+      progress: {
+        "n1":{"box":0,"mistakes":1,"reviews":1,"lastSeen":1796479463966},
+        "n2":{"box":1,"mistakes":1,"reviews":2,"lastSeen":1796480860880},
+        "n3":{"box":1,"mistakes":1,"reviews":2,"lastSeen":1796480766903},
+        "n4":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413745093},
+        "n7":{"box":0,"mistakes":2,"reviews":2,"lastSeen":1796480819792},
+        "n8":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413654189},
+        "n9":{"box":1,"mistakes":1,"reviews":2,"lastSeen":1796480874616},
+        "n13":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413700676},
+        "n15":{"box":1,"mistakes":2,"reviews":3,"lastSeen":1796480604656},
+        "n17":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413868621},
+        "m1":{"box":1,"mistakes":1,"reviews":2,"lastSeen":1796478770036},
+        "m6":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796478976965},
+        "m7":{"box":0,"mistakes":1,"reviews":1,"lastSeen":1796479175917},
+        "m8":{"box":1,"mistakes":2,"reviews":3,"lastSeen":1796480641439},
+        "m13":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413794189},
+        "e1":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413586741},
+        "e3":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796413507157},
+        "e7":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796478622676},
+        "e8":{"box":1,"mistakes":0,"reviews":1,"lastSeen":1796478565332}
+      },
+      streak: { count: 2, lastDate: "2026-12-05" },
+      dailyXp: { date: "2026-12-05", xp: 280 },
+      customItems: []
+    };
+
+    const STORAGE_KEY = "keep_english_vocab_state_v5";
+    const SYNC_URL_KEY = "keep_english_sync_url_v1";
+    const AUDIO_PREFS_KEY = "keep_english_audio_prefs_v1";
+
+    let state = {
+      items: [],
+      progress: {},
+      streak: { count: 0, lastDate: null },
+      dailyXp: { date: null, xp: 0 },
+      missions: { date: null, quiz: 0, fc: 0, listen: 0 },
+      audioPrefs: { speed: "0.60", repeat: "1", repeatPause: "500", sentencePause: "2000", voice: "auto" },
+      soundFx: true,
+      hideMastered: false,
+      syncUrl: "",
+      updatedAt: 0,
+      combo: 0,
+      activeTab: "sprint",
+      activeCat: "all",
+      quizMode: "smart",
+      quizCount: 5,
+      quizQueue: [],
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizMissed: [],
+      fcQueue: [],
+      fcIndex: 0,
+      fcFlipped: false,
+      listenQueue: [],
+      timerSeconds: 0,
+      listenAutoPlaying: false,
+      smActive: false,
+      smMode: "ar",
+      smTimer: 60,
+      smScore: 0,
+      smTotal: 6,
+      smSelectedEn: null
+    };
+
+    let timerHandle = null;
+    let smTimerHandle = null;
+    let syncDebounce = null;
+    let audioSessionId = 0;
+    let currentAudioEl = null;
+
+    function fireConfetti() {
+      try {
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+        }
+      } catch (e) {}
+    }
+
+    function getTodayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getProgress(id) {
+      if (!state.progress[id]) {
+        state.progress[id] = { box: 0, mistakes: 0, correct: 0, reviews: 0, lastSeen: 0, nextReview: 0 };
+      }
+      const p = state.progress[id];
+      if (typeof p.reviews !== "number") p.reviews = 0;
+      if (typeof p.correct !== "number") p.correct = Math.max(0, p.reviews - (p.mistakes || 0));
+      if (typeof p.nextReview !== "number") p.nextReview = 0;
+      return p;
+    }
+
+    // SM-2 Spaced Repetition Scheduling
+    function scheduleNextReview(p, rating) {
+      const DAY = 86400000;
+      const now = Date.now();
+      if (rating === "hard") {
+        p.box = 0;
+        p.nextReview = now + 10 * 60 * 1000; // 10 minutes
+      } else if (rating === "medium") {
+        p.box = 1;
+        p.nextReview = now + 2 * DAY;
+      } else {
+        p.box = Math.min(3, (p.box || 0) + 1);
+        const days = p.box >= 3 ? 10 : p.box === 2 ? 5 : 2;
+        p.nextReview = now + days * DAY;
+      }
+    }
+
+    // Smart SM-2 Picker: ensures due/hard words + unseen/new words in every batch
+    function pickSpacedBatch(pool, count) {
+      const now = Date.now();
+      const hardOrDue = [];
+      const unseen = [];
+      const others = [];
+
+      pool.forEach(item => {
+        const p = getProgress(item.id);
+        if (p.reviews === 0) unseen.push(item);
+        else if (p.box === 0 || (p.nextReview && p.nextReview <= now)) hardOrDue.push(item);
+        else others.push(item);
+      });
+
+      hardOrDue.sort((a, b) => (getProgress(a.id).nextReview || 0) - (getProgress(b.id).nextReview || 0));
+      unseen.sort(() => Math.random() - 0.5);
+      others.sort((a, b) => (getProgress(a.id).nextReview || 0) - (getProgress(b.id).nextReview || 0));
+
+      const result = [];
+      const used = new Set();
+      const addFrom = (arr, limit) => {
+        for (const it of arr) {
+          if (result.length >= count || limit <= 0) break;
+          if (!used.has(it.id)) {
+            used.add(it.id);
+            result.push(it);
+            limit--;
+          }
+        }
+      };
+
+      // Guarantee at least 2 new/unseen words if available, plus hard/due words
+      addFrom(hardOrDue, Math.ceil(count * 0.6));
+      addFrom(unseen, count);
+      addFrom(hardOrDue, count);
+      addFrom(others, count);
+      return result;
+    }
+
+    function buildSyncPayload() {
+      return {
+        updatedAt: state.updatedAt || Date.now(),
+        progress: state.progress,
+        streak: state.streak,
+        dailyXp: state.dailyXp,
+        missions: state.missions,
+        audioPrefs: state.audioPrefs,
+        customItems: state.items.filter(i => String(i.id).startsWith("custom_"))
+      };
+    }
+
+    function applyCloudPayload(cloud) {
+      if (!cloud || typeof cloud !== "object") return false;
+      if (cloud.progress) state.progress = cloud.progress;
+      if (cloud.streak) state.streak = cloud.streak;
+      const today = getTodayStr();
+      if (cloud.dailyXp && cloud.dailyXp.date === today) state.dailyXp = cloud.dailyXp;
+      if (cloud.missions && cloud.missions.date === today) state.missions = cloud.missions;
+      if (cloud.audioPrefs) {
+        state.audioPrefs = { ...state.audioPrefs, ...cloud.audioPrefs };
+        applyAudioPrefsToUI();
+      }
+      if (Array.isArray(cloud.customItems)) {
+        const ids = new Set(state.items.map(i => i.id));
+        cloud.customItems.forEach(ci => {
+          if (!ids.has(ci.id)) state.items.unshift(ci);
+        });
+      }
+      state.updatedAt = cloud.updatedAt || Date.now();
+      saveStateLocalOnly();
+      renderStats();
+      return true;
+    }
+
+    function updateSyncStatusUI(text, connected) {
+      const pill = document.getElementById("sync-status-pill");
+      const hdr = document.getElementById("sync-header-label");
+      if (pill) {
+        pill.textContent = text;
+        pill.className = connected
+          ? "rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300"
+          : "rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-300";
+      }
+      if (hdr) hdr.textContent = connected ? "متصل ☁️" : "مزامنة";
+    }
+
+    function fetchJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__syncCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 8000);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${cbName}&_t=${Date.now()}`;
+        script.onerror = () => { cleanup(); reject(new Error("JSONP error")); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function pullFromCloud(showMsg) {
+      if (!state.syncUrl) return;
+      try {
+        updateSyncStatusUI("جاري التحديث...", true);
+        let cloud = null;
+        try {
+          const res = await fetch(state.syncUrl, { method: "GET", redirect: "follow" });
+          if (res.ok) cloud = await res.json();
+        } catch (err) {
+          cloud = await fetchJsonp(state.syncUrl);
+        }
+        if (!cloud) cloud = await fetchJsonp(state.syncUrl);
+
+        if (cloud && cloud.updatedAt && cloud.updatedAt > (state.updatedAt || 0)) {
+          applyCloudPayload(cloud);
+          if (showMsg) showToast("تم تحديث مستواك من السحابة!");
+        } else if ((state.updatedAt || 0) > (cloud?.updatedAt || 0)) {
+          await pushToCloud();
+          if (showMsg) showToast("تم ربط المزامنة ورفع تقدمك للسحابة!");
+        } else if (showMsg) {
+          showToast("تم الاتصال بالسحابة بنجاح!");
+        }
+        updateSyncStatusUI("متصل ومحدّث ✓", true);
+      } catch (e) {
+        updateSyncStatusUI("تعذر الاتصال (محلي)", false);
+        if (showMsg) showToast("تعذر الاتصال — تأكد من الرابط والإنترنت");
+      }
+    }
+
+    async function pushToCloud() {
+      if (!state.syncUrl) return;
+      try {
+        await fetch(state.syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(buildSyncPayload())
+        });
+        updateSyncStatusUI("متصل ومحدّث ✓", true);
+      } catch (e) {
+        updateSyncStatusUI("تعذر الرفع (محلي)", false);
+      }
+    }
+
+    function loadState() {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) saved = JSON.parse(raw);
+        state.syncUrl = localStorage.getItem(SYNC_URL_KEY) || "";
+        const ap = localStorage.getItem(AUDIO_PREFS_KEY);
+        if (ap) state.audioPrefs = { ...state.audioPrefs, ...JSON.parse(ap) };
+      } catch (e) {}
+
+      const today = getTodayStr();
+      if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+        const map = new Map(INITIAL_ITEMS.map(i => [i.id, i]));
+        const merged = saved.items.map(item => map.has(item.id) ? { ...map.get(item.id) } : item);
+        const existingIds = new Set(merged.map(i => i.id));
+        INITIAL_ITEMS.forEach(item => { if (!existingIds.has(item.id)) merged.push({ ...item }); });
+        state.items = merged;
+        state.progress = saved.progress || {};
+        state.streak = saved.streak || { count: 0, lastDate: null };
+        state.soundFx = typeof saved.soundFx === "boolean" ? saved.soundFx : true;
+        state.updatedAt = saved.updatedAt || 0;
+        if (saved.audioPrefs) state.audioPrefs = { ...state.audioPrefs, ...saved.audioPrefs };
+        state.dailyXp = (saved.dailyXp && saved.dailyXp.date === today) ? saved.dailyXp : { date: today, xp: 0 };
+        state.missions = (saved.missions && saved.missions.date === today) ? saved.missions : { date: today, quiz: 0, fc: 0, listen: 0 };
+      } else {
+        // Initialize from user's latest backup!
+        state.items = INITIAL_ITEMS.map(i => ({ ...i }));
+        state.progress = JSON.parse(JSON.stringify(SEED_USER_BACKUP.progress));
+        state.streak = { ...SEED_USER_BACKUP.streak };
+        state.updatedAt = SEED_USER_BACKUP.updatedAt;
+        state.dailyXp = (SEED_USER_BACKUP.dailyXp.date === today) ? { ...SEED_USER_BACKUP.dailyXp } : { date: today, xp: 0 };
+        state.missions = { date: today, quiz: 0, fc: 0, listen: 0 };
+      }
+    }
+
+    function saveStateLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          items: state.items,
+          progress: state.progress,
+          streak: state.streak,
+          dailyXp: state.dailyXp,
+          missions: state.missions,
+          audioPrefs: state.audioPrefs,
+          soundFx: state.soundFx,
+          updatedAt: state.updatedAt
+        }));
+        localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify(state.audioPrefs));
+      } catch (e) {}
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      saveStateLocalOnly();
+      if (state.syncUrl) {
+        clearTimeout(syncDebounce);
+        syncDebounce = setTimeout(pushToCloud, 1200);
+      }
+    }
+
+    function addXp(amount) {
+      const today = getTodayStr();
+      if (state.dailyXp.date !== today) state.dailyXp = { date: today, xp: 0 };
+      state.dailyXp.xp += amount;
+      saveState();
+      renderStats();
+    }
+
+    function incrementMission(key) {
+      const today = getTodayStr();
+      if (state.missions.date !== today) state.missions = { date: today, quiz: 0, fc: 0, listen: 0 };
+      const prev = state.missions[key];
+      state.missions[key] += 1;
+      if (prev === 4 && state.missions[key] === 5) {
+        addXp(25);
+        fireConfetti();
+        showToast("🎉 مبروك! أتممت مهمة اليوم (+25 XP)");
+      }
+      saveState();
+      renderStats();
+    }
+
+    function pickSentenceForItem(item, questionIdx) {
+      const p = getProgress(item.id);
+      const hasExtras = Array.isArray(item.examples) && item.examples.length > 0;
+      if (!hasExtras) return { en: item.sentence, ar: item.sentenceAr || "", isExtra: false };
+      if (p.mistakes > 0 || p.box === 0) {
+        const all = [{ en: item.sentence, ar: item.sentenceAr || "" }, ...item.examples];
+        const chosen = all[(questionIdx + p.mistakes) % all.length];
+        return { en: chosen.en, ar: chosen.ar, isExtra: chosen.en !== item.sentence };
+      }
+      return { en: item.sentence, ar: item.sentenceAr || "", isExtra: false };
+    }
+
+    function updateStreak() {
+      const today = getTodayStr();
+      if (state.streak.lastDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.streak.count = (state.streak.lastDate === yesterday) ? state.streak.count + 1 : 1;
+      state.streak.lastDate = today;
+      saveState();
+      renderStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function playTone(type) {
+      if (!state.soundFx) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    // === AUDIO SETTINGS PERSISTENCE & ENGINE ===
+    function applyAudioPrefsToUI() {
+      const p = state.audioPrefs;
+      if (document.getElementById("tts-speed")) document.getElementById("tts-speed").value = p.speed || "0.60";
+      if (document.getElementById("tts-repeat")) document.getElementById("tts-repeat").value = p.repeat || "1";
+      if (document.getElementById("tts-repeat-pause")) document.getElementById("tts-repeat-pause").value = p.repeatPause || "500";
+      if (document.getElementById("tts-sentence-pause")) document.getElementById("tts-sentence-pause").value = p.sentencePause || "2000";
+      const vSel = document.getElementById("tts-voice");
+      if (vSel && p.voice && [...vSel.options].some(o => o.value === p.voice)) {
+        vSel.value = p.voice;
+      }
+    }
+
+    function saveAudioPrefsFromUI() {
+      state.audioPrefs = {
+        speed: document.getElementById("tts-speed").value,
+        repeat: document.getElementById("tts-repeat").value,
+        repeatPause: document.getElementById("tts-repeat-pause").value,
+        sentencePause: document.getElementById("tts-sentence-pause").value,
+        voice: document.getElementById("tts-voice").value
+      };
+      saveState();
+    }
+
+    function populateVoices() {
+      const select = document.getElementById("tts-voice");
+      if (!select || !("speechSynthesis" in window) || !window.speechSynthesis.getVoices) return;
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      if (voices.length === 0) return;
+
+      select.innerHTML = '<option value="auto">Auto (Best Natural Voice)</option>';
+      const ranked = [...voices].sort((a, b) => {
+        const score = (name) => /natural|ava|aria|jenny/i.test(name) ? 3 : /google|samantha|daniel/i.test(name) ? 2 : 1;
+        return score(b.name) - score(a.name);
+      });
+      ranked.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        select.appendChild(opt);
+      });
+      applyAudioPrefsToUI();
+    }
+
+    function pickBestVoice(voices) {
+      const selected = document.getElementById("tts-voice")?.value;
+      if (selected && selected !== "auto") {
+        const exact = voices.find(v => v.name === selected);
+        if (exact) return exact;
+      }
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      return enVoices.find(v => /natural|ava|aria|jenny|neural|online/i.test(v.name))
+        || enVoices.find(v => /google us english|samantha|daniel/i.test(v.name))
+        || enVoices[0] || null;
+    }
+
+    function stopSpeech() {
+      audioSessionId++;
+      state.listenAutoPlaying = false;
+      const playAllBtn = document.getElementById("listen-play-all-btn");
+      if (playAllBtn) {
+        playAllBtn.innerHTML = '<i data-lucide="play" class="h-4 w-4"></i><span>تشغيل مهمة اليوم (5)</span>';
+        lucide.createIcons();
+      }
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      if (currentAudioEl) { try { currentAudioEl.pause(); currentAudioEl.src = ""; } catch (e) {} currentAudioEl = null; }
+      document.getElementById("audio-status-text").textContent = "جاهز للنطق بصوت طبيعي وسرعة مخصصة";
+    }
+
+    function getTtsSettings() {
+      return {
+        speed: parseFloat(document.getElementById("tts-speed").value) || 0.60,
+        repeat: parseInt(document.getElementById("tts-repeat").value, 10) || 1,
+        repeatPause: parseInt(document.getElementById("tts-repeat-pause").value, 10) || 500,
+        sentencePause: parseInt(document.getElementById("tts-sentence-pause").value, 10) || 2000
+      };
+    }
+
+    async function speakOnceWithAudioFallback(text, speed) {
+      const cleanWord = text.trim().split(/\s+/);
+      const isSingleWord = cleanWord.length === 1;
+      const playAudioUrl = (url) => new Promise((resolve, reject) => {
+        const audio = new Audio(url);
+        audio.playbackRate = speed;
+        currentAudioEl = audio;
+        audio.onended = () => { currentAudioEl = null; resolve(true); };
+        audio.onerror = () => { currentAudioEl = null; reject(new Error("audio error")); };
+        audio.play().catch(reject);
+      });
+
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        const nativeSuccess = await new Promise((resolve) => {
+          let started = false;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = speed;
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const best = pickBestVoice(voices);
+            if (best) u.voice = best;
+            const guard = setTimeout(() => { if (!started) resolve(false); }, 900);
+            u.onstart = () => { started = true; clearTimeout(guard); };
+            u.onend = () => { clearTimeout(guard); resolve(true); };
+            u.onerror = () => { clearTimeout(guard); resolve(false); };
+            window.speechSynthesis.speak(u);
+          } catch (e) { resolve(false); }
+        });
+        if (nativeSuccess) return true;
+      }
+
+      if (isSingleWord) {
+        try {
+          const w = cleanWord[0].replace(/[^a-zA-Z-]/g, "").toLowerCase();
+          if (w) {
+            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
+            if (res.ok) {
+              const data = await res.json();
+              const audioObj = (data?.[0]?.phonetics || []).find(p => p.audio && p.audio.length > 0);
+              if (audioObj?.audio) {
+                const url = audioObj.audio.startsWith("//") ? "https:" + audioObj.audio : audioObj.audio;
+                await playAudioUrl(url);
+                return true;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      try {
+        await playAudioUrl(`https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2`);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function speakWithControls(text, customRepeat) {
+      if (!text) return false;
+      const mySession = ++audioSessionId;
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      if (currentAudioEl) { try { currentAudioEl.pause(); } catch (e) {} }
+
+      const { speed, repeat, repeatPause } = getTtsSettings();
+      const totalRepeats = customRepeat || repeat;
+      const statusEl = document.getElementById("audio-status-text");
+
+      for (let i = 1; i <= totalRepeats; i++) {
+        if (mySession !== audioSessionId) return false;
+        statusEl.textContent = `جاري القراءة (${i} / ${totalRepeats}) • السرعة ${speed.toFixed(2)}x`;
+        const ok = await speakOnceWithAudioFallback(text, speed);
+        if (!ok) {
+          statusEl.textContent = "تعذر تشغيل الصوت هنا — افتح التطبيق في Chrome";
+          return false;
+        }
+        if (i < totalRepeats && mySession === audioSessionId) {
+          statusEl.textContent = `وقفة تكرار (${(repeatPause / 1000).toFixed(1)}s)...`;
+          await new Promise(r => setTimeout(r, repeatPause));
+        }
+      }
+      if (mySession === audioSessionId) statusEl.textContent = "جاهز للنطق بصوت طبيعي وسرعة مخصصة";
+      return true;
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function maskWordInSentence(sentence, word) {
+      const regex = new RegExp("\\b" + escapeRegExp(word) + "\\b", "gi");
+      if (regex.test(sentence)) {
+        return sentence.replace(regex, '<span class="mx-1 inline-block min-w-[80px] border-b-2 border-indigo-400 px-2 text-center font-bold text-indigo-300">_____</span>');
+      }
+      const idx = sentence.toLowerCase().indexOf(word.toLowerCase());
+      if (idx !== -1) {
+        return sentence.slice(0, idx) + '<span class="mx-1 inline-block min-w-[80px] border-b-2 border-indigo-400 px-2 text-center font-bold text-indigo-300">_____</span>' + sentence.slice(idx + word.length);
+      }
+      return sentence + ' <span class="text-indigo-300">(_____)</span>';
+    }
+
+    function highlightWordInSentence(sentence, word) {
+      const regex = new RegExp("(" + escapeRegExp(word) + ")", "gi");
+      return sentence.replace(regex, '<mark class="rounded bg-indigo-500/30 px-1.5 py-0.5 font-bold text-indigo-200">$1</mark>');
+    }
+
+    function getFilteredItems() {
+      if (state.activeCat === "all") return state.items;
+      if (state.activeCat === "weak") {
+        return state.items.filter(item => {
+          const p = getProgress(item.id);
+          return p.mistakes > 0 || p.box === 0;
+        });
+      }
+      return state.items.filter(item => item.cat === state.activeCat);
+    }
+
+    function renderStats() {
+      let seen = 0, totalCorrect = 0, totalWrong = 0;
+      let hard = 0, med = 0, easy = 0, due = 0;
+      const now = Date.now();
+
+      state.items.forEach(i => {
+        const p = getProgress(i.id);
+        if (p.reviews > 0) seen++;
+        totalCorrect += (p.correct || 0);
+        totalWrong += (p.mistakes || 0);
+        if (p.box === 0) hard++;
+        else if (p.box === 1) med++;
+        else easy++;
+        if (p.box < 3 && (!p.nextReview || p.nextReview <= now)) due++;
+      });
+
+      document.getElementById("stat-seen").textContent = `${seen} / ${state.items.length}`;
+      document.getElementById("stat-correct").textContent = totalCorrect;
+      document.getElementById("stat-wrong").textContent = totalWrong;
+      document.getElementById("stat-hard").textContent = hard;
+      document.getElementById("stat-med-lvl").textContent = med;
+      document.getElementById("stat-easy-lvl").textContent = easy;
+      document.getElementById("stat-due").textContent = due;
+      document.getElementById("streak-count").textContent = state.streak.count;
+      document.getElementById("total-count-tab").textContent = state.items.length;
+
+      const xp = state.dailyXp?.xp || 0;
+      document.getElementById("xp-label").textContent = `${xp} / 100 XP`;
+      document.getElementById("xp-bar").style.width = `${Math.min(100, xp)}%`;
+
+      const rank = xp >= 300 ? "بطل 🏆" : xp >= 150 ? "متمكن ⭐" : xp >= 50 ? "مثابر 🔥" : "بداية قوية";
+      document.getElementById("rank-badge").textContent = rank;
+
+      const m = state.missions;
+      const renderM = (id, cardId, val) => {
+        const el = document.getElementById(id);
+        const card = document.getElementById(cardId);
+        if (val >= 5) {
+          el.textContent = "✓ مكتملة";
+          el.className = "font-extrabold text-emerald-300";
+          card.classList.add("border-emerald-500/40", "bg-emerald-500/10");
+        } else {
+          el.textContent = `${val}/5`;
+          card.classList.remove("border-emerald-500/40", "bg-emerald-500/10");
+        }
+      };
+      renderM("mission-quiz-status", "mission-quiz-card", m.quiz || 0);
+      renderM("mission-fc-status", "mission-fc-card", m.fc || 0);
+      renderM("mission-listen-status", "mission-listen-card", m.listen || 0);
+      document.getElementById("fc-mission-count").textContent = `${Math.min(5, m.fc || 0)} / 5`;
+      document.getElementById("listen-mission-count").textContent = `${Math.min(5, m.listen || 0)} / 5`;
+    }
+
+    function catLabel(cat) {
+      return cat === "new" ? "New" : cat === "medium" ? "Medium" : "Easy";
+    }
+
+    function catBadgeClasses(cat) {
+      return cat === "new" ? "bg-indigo-500/15 text-indigo-300" : cat === "medium" ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300";
+    }
+
+    // === QUIZ SPRINT LOGIC ===
+    function startTimer() {
+      clearInterval(timerHandle);
+      state.timerSeconds = 0;
+      updateTimerDisplay();
+      timerHandle = setInterval(() => { state.timerSeconds++; updateTimerDisplay(); }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, "0");
+      const s = String(state.timerSeconds % 60).padStart(2, "0");
+      document.getElementById("session-timer").textContent = `${m}:${s}`;
+    }
+
+    function buildSprintQueue() {
+      let pool = getFilteredItems();
+      if (pool.length === 0) pool = [...state.items];
+
+      const count = Math.min(state.quizCount || 5, pool.length);
+      const chosenItems = pickSpacedBatch(pool, count);
+      const smartModes = ["cloze", "definition", "meaning", "listening", "cloze"];
+
+      state.quizQueue = chosenItems.map((item, idx) => {
+        let mode = state.quizMode;
+        if (mode === "smart") mode = smartModes[idx % smartModes.length];
+        const picked = pickSentenceForItem(item, idx);
+        return { item, mode, activeSentence: picked.en, activeSentenceAr: picked.ar, isExtra: picked.isExtra };
+      });
+
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.combo = 0;
+      state.quizMissed = [];
+      state.quizAnswered = false;
+
+      document.getElementById("combo-badge").classList.add("hidden");
+      document.getElementById("quiz-card").classList.remove("hidden");
+      document.getElementById("quiz-summary").classList.add("hidden");
+      startTimer();
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const total = state.quizQueue.length;
+      if (state.quizIndex >= total) { finishSprint(); return; }
+
+      const current = state.quizQueue[state.quizIndex];
+      const item = current.item;
+      const mode = current.mode;
+      const activeSentence = current.activeSentence;
+      state.quizAnswered = false;
+
+      document.getElementById("quiz-progress-label").textContent = `السؤال ${state.quizIndex + 1} من ${total}`;
+      document.getElementById("quiz-score-label").textContent = `النتيجة: ${state.quizScore}`;
+      document.getElementById("quiz-progress-bar").style.width = `${((state.quizIndex + 1) / total) * 100}%`;
+
+      const catBadge = document.getElementById("q-cat-badge");
+      catBadge.textContent = catLabel(item.cat);
+      catBadge.className = `rounded-full px-3 py-1 text-xs font-bold ${catBadgeClasses(item.cat)}`;
+
+      document.getElementById("q-level-badge").textContent = item.level;
+      document.getElementById("q-alt-badge").classList.toggle("hidden", !current.isExtra);
+      document.getElementById("q-hint-box").classList.add("hidden");
+      document.getElementById("q-feedback").classList.add("hidden");
+
+      const typeBadge = document.getElementById("q-type-badge");
+      const instruction = document.getElementById("q-instruction");
+      const sentenceEl = document.getElementById("q-sentence");
+      const optionsEl = document.getElementById("q-options");
+      const typingWrap = document.getElementById("q-typing-wrap");
+      const typingInput = document.getElementById("q-typing-input");
+
+      optionsEl.innerHTML = "";
+      typingWrap.classList.add("hidden");
+      optionsEl.classList.remove("hidden");
+
+      if (mode === "definition") {
+        typeBadge.textContent = "التعريف ← الكلمة";
+        instruction.textContent = "اقرأ التعريف الإنجليزي واختر الكلمة صاحبته:";
+        sentenceEl.innerHTML = `<span class="text-sky-200">${item.definition}</span>`;
+        renderOptions(item, "word");
+      } else if (mode === "cloze") {
+        typeBadge.textContent = "ملء الفراغ";
+        instruction.textContent = "اختر الكلمة الإنجليزية المناسبة لإكمال الجملة:";
+        sentenceEl.innerHTML = maskWordInSentence(activeSentence, item.word);
+        renderOptions(item, "word");
+      } else if (mode === "meaning") {
+        typeBadge.textContent = "معنى الكلمة";
+        instruction.textContent = "ما معنى الكلمة المظللة في هذه الجملة؟";
+        sentenceEl.innerHTML = highlightWordInSentence(activeSentence, item.word);
+        renderOptions(item, "meaning");
+      } else if (mode === "listening") {
+        typeBadge.textContent = "تحدي الاستماع";
+        instruction.textContent = "اسمع الجملة جيداً واختر الكلمة المسموعة:";
+        sentenceEl.innerHTML = '<span class="text-sky-300">🔊 استمع للجملة واختر الكلمة الصحيحة</span>';
+        renderOptions(item, "word");
+        speakWithControls(activeSentence, 1);
+      } else {
+        typeBadge.textContent = "كتابة الكلمة";
+        instruction.textContent = `اكتب الكلمة الإنجليزية التي تعني (${item.meaning}) لإكمال الجملة:`;
+        sentenceEl.innerHTML = maskWordInSentence(activeSentence, item.word);
+        optionsEl.classList.add("hidden");
+        typingWrap.classList.remove("hidden");
+        typingInput.value = "";
+        typingInput.disabled = false;
+        setTimeout(() => typingInput.focus(), 50);
+      }
+    }
+
+    function renderOptions(correctItem, field) {
+      const optionsEl = document.getElementById("q-options");
+      const distractors = state.items
+        .filter(i => i.id !== correctItem.id && i[field].toLowerCase() !== correctItem[field].toLowerCase())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      [correctItem, ...distractors].sort(() => Math.random() - 0.5).forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = `opt-btn rounded-2xl border border-slate-700/80 bg-slate-950/70 px-4 py-4 text-base font-bold text-slate-100 transition hover:border-indigo-500 hover:bg-slate-800 ${field === "word" ? "en-text text-center text-lg" : "text-right"}`;
+        btn.textContent = choice[field];
+        btn.addEventListener("click", () => handleChoiceAnswer(btn, choice.id === correctItem.id, correctItem, field));
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handleChoiceAnswer(clickedBtn, isCorrect, item, field) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      document.querySelectorAll("#q-options .opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === item[field]) {
+          b.classList.remove("border-slate-700/80", "bg-slate-950/70");
+          b.classList.add("border-emerald-500", "bg-emerald-500/20", "text-emerald-200");
+        }
+      });
+      if (!isCorrect) {
+        clickedBtn.classList.remove("border-slate-700/80", "bg-slate-950/70");
+        clickedBtn.classList.add("border-rose-500", "bg-rose-500/20", "text-rose-200");
+      }
+      recordAnswer(isCorrect, item);
+    }
+
+    function handleTypingSubmit() {
+      if (state.quizAnswered) return;
+      const item = state.quizQueue[state.quizIndex].item;
+      const input = document.getElementById("q-typing-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.quizAnswered = true;
+      input.disabled = true;
+      recordAnswer(val.toLowerCase() === item.word.toLowerCase(), item);
+    }
+
+    function recordAnswer(isCorrect, item) {
+      const current = state.quizQueue[state.quizIndex];
+      const p = getProgress(item.id);
+      p.lastSeen = Date.now();
+      p.reviews += 1;
+
+      if (isCorrect) {
+        state.quizScore++;
+        state.combo++;
+        p.correct += 1;
+        scheduleNextReview(p, "easy");
+        addXp(state.combo >= 2 ? 15 : 10);
+        playTone("correct");
+      } else {
+        state.combo = 0;
+        p.mistakes += 1;
+        scheduleNextReview(p, "hard");
+        state.quizMissed.push(item);
+        playTone("wrong");
+      }
+
+      incrementMission("quiz");
+      const comboBadge = document.getElementById("combo-badge");
+      if (state.combo >= 2) {
+        comboBadge.textContent = `Combo x${state.combo} 🔥`;
+        comboBadge.classList.remove("hidden");
+      } else comboBadge.classList.add("hidden");
+
+      updateStreak();
+      saveState();
+      renderStats();
+
+      document.getElementById("q-sentence").innerHTML = highlightWordInSentence(current.activeSentence, item.word);
+
+      const fb = document.getElementById("q-feedback");
+      const fbTitle = document.getElementById("q-feedback-title");
+      fb.classList.remove("hidden", "border-emerald-500/40", "bg-emerald-500/10", "border-rose-500/40", "bg-rose-500/10");
+      if (isCorrect) {
+        fb.classList.add("border-emerald-500/40", "bg-emerald-500/10");
+        fbTitle.textContent = "إجابة صحيحة! ممتاز";
+        fbTitle.className = "text-lg font-extrabold text-emerald-300";
+      } else {
+        fb.classList.add("border-rose-500/40", "bg-rose-500/10");
+        fbTitle.textContent = `الإجابة الصحيحة: ${item.word}`;
+        fbTitle.className = "text-lg font-extrabold text-rose-300";
+      }
+
+      document.getElementById("q-feedback-meaning").textContent = `${item.meaning} (${item.pos})`;
+      document.getElementById("q-feedback-common").textContent = Array.isArray(item.commonMeanings) && item.commonMeanings.length > 0
+        ? `معاني شائعة: ${item.commonMeanings.join(" • ")}` : "";
+      document.getElementById("q-feedback-sent-ar").textContent = current.activeSentenceAr || item.sentenceAr || "—";
+
+      const otherWrap = document.getElementById("q-feedback-other-wrap");
+      const otherList = document.getElementById("q-feedback-other-list");
+      otherList.innerHTML = "";
+      if (Array.isArray(item.otherWords) && item.otherWords.length > 0) {
+        otherWrap.classList.remove("hidden");
+        item.otherWords.forEach(ow => {
+          const chip = document.createElement("span");
+          chip.className = "rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200";
+          chip.innerHTML = `<span class="en-text font-bold text-indigo-300">${ow.word}</span> (${ow.level}): ${ow.meaning}`;
+          otherList.appendChild(chip);
+        });
+      } else otherWrap.classList.add("hidden");
+
+      document.getElementById("rate-hard-btn").classList.remove("ring-2", "ring-rose-400");
+      document.getElementById("rate-medium-btn").classList.remove("ring-2", "ring-amber-400");
+      document.getElementById("quiz-score-label").textContent = `النتيجة: ${state.quizScore}`;
+    }
+
+    function finishSprint() {
+      clearInterval(timerHandle);
+      document.getElementById("quiz-card").classList.add("hidden");
+      const summary = document.getElementById("quiz-summary");
+      summary.classList.remove("hidden");
+      const total = state.quizQueue.length;
+      const m = Math.floor(state.timerSeconds / 60);
+      const s = state.timerSeconds % 60;
+      document.getElementById("summary-stats-text").textContent = `جبت ${state.quizScore} من ${total} في ${m} دقيقة و ${s} ثانية.`;
+      if (state.quizScore === total) fireConfetti();
+
+      const missedBox = document.getElementById("summary-missed-box");
+      const missedList = document.getElementById("summary-missed-list");
+      missedList.innerHTML = "";
+      if (state.quizMissed.length > 0) {
+        missedBox.classList.remove("hidden");
+        state.quizMissed.forEach(item => {
+          const li = document.createElement("li");
+          li.innerHTML = `<span class="en-text font-bold text-white">${item.word}</span> — <span class="text-slate-300">${item.meaning}</span>`;
+          missedList.appendChild(li);
+        });
+      } else missedBox.classList.add("hidden");
+    }
+
+    // === 60-SECOND SPEED MATCH (WITH AUDIO + ARABIC UNDER DEFINITION + INSTANT CELEBRATION) ===
+    function startSpeedMatch() {
+      clearInterval(smTimerHandle);
+      let pool = getFilteredItems();
+      if (pool.length < 6) pool = [...state.items];
+      const selected = pickSpacedBatch(pool, 6);
+
+      state.smActive = true;
+      state.smMode = document.getElementById("sm-mode-select").value;
+      state.smTimer = 60;
+      state.smScore = 0;
+      state.smTotal = selected.length;
+      state.smSelectedEn = null;
+
+      document.getElementById("sm-timer").textContent = "60s";
+      document.getElementById("sm-score").textContent = `0/${state.smTotal}`;
+      document.getElementById("sm-result-banner").classList.add("hidden");
+      document.getElementById("sm-status").textContent = "اضغط على الكلمة الإنجليزية ثم وصلها بالبطاقة المقابلة!";
+
+      renderSpeedMatchBoard(selected);
+
+      smTimerHandle = setInterval(() => {
+        state.smTimer--;
+        document.getElementById("sm-timer").textContent = `${state.smTimer}s`;
+        if (state.smTimer <= 0) {
+          clearInterval(smTimerHandle);
+          state.smActive = false;
+          document.getElementById("sm-status").textContent = `انتهى الوقت! نتيجتك: ${state.smScore} من ${state.smTotal}`;
+        }
+      }, 1000);
+    }
+
+    function renderSpeedMatchBoard(pairs) {
+      const enCol = document.getElementById("sm-en-col");
+      const targetCol = document.getElementById("sm-target-col");
+      enCol.innerHTML = "";
+      targetCol.innerHTML = "";
+
+      const shuffledEn = [...pairs].sort(() => Math.random() - 0.5);
+      const shuffledTarget = [...pairs].sort(() => Math.random() - 0.5);
+
+      shuffledEn.forEach(item => {
+        const btn = document.createElement("button");
+        btn.dataset.id = item.id;
+        btn.className = "sm-en-btn en-text w-full rounded-2xl border border-slate-700 bg-slate-950 p-3.5 text-center text-base font-bold text-indigo-300 transition hover:border-indigo-500";
+        btn.textContent = item.word;
+        btn.addEventListener("click", () => {
+          if (!state.smActive || btn.disabled) return;
+          speakWithControls(item.word, 1);
+          document.querySelectorAll(".sm-en-btn").forEach(b => b.classList.remove("ring-2", "ring-indigo-400", "bg-indigo-500/20"));
+          btn.classList.add("ring-2", "ring-indigo-400", "bg-indigo-500/20");
+          state.smSelectedEn = item.id;
+        });
+        enCol.appendChild(btn);
+      });
+
+      shuffledTarget.forEach(item => {
+        const btn = document.createElement("button");
+        btn.dataset.id = item.id;
+        const isDef = state.smMode === "def";
+        btn.className = `sm-target-btn w-full rounded-2xl border border-slate-700 bg-slate-950 p-3.5 text-sm font-bold text-slate-200 transition hover:border-emerald-500 ${isDef ? "en-text text-left" : "text-center"}`;
+        btn.innerHTML = isDef ? `<span>${item.definition}</span>` : `<span>${item.meaning}</span>`;
+
+        btn.addEventListener("click", () => {
+          if (!state.smActive || btn.disabled) return;
+          if (isDef) speakWithControls(item.definition, 1);
+          if (!state.smSelectedEn) return;
+
+          if (state.smSelectedEn === item.id) {
+            playTone("correct");
+            state.smScore += 1;
+            addXp(8);
+            document.getElementById("sm-score").textContent = `${state.smScore}/${state.smTotal}`;
+            const enBtn = document.querySelector(`.sm-en-btn[data-id="${item.id}"]`);
+            if (enBtn) {
+              enBtn.disabled = true;
+              enBtn.className = "sm-en-btn en-text w-full rounded-2xl border border-emerald-500/40 bg-emerald-500/15 p-3.5 text-center text-base font-bold text-emerald-300 opacity-70";
+            }
+            btn.disabled = true;
+            btn.className = `sm-target-btn w-full rounded-2xl border border-emerald-500/40 bg-emerald-500/15 p-3.5 text-sm font-bold text-emerald-300 ${isDef ? "text-left" : "text-center"}`;
+            if (isDef) {
+              btn.innerHTML = `<span class="en-text block text-xs text-emerald-200">${item.definition}</span><span class="mt-1 block text-right text-sm font-extrabold text-amber-300" dir="rtl">✓ ${item.meaning}</span>`;
+            }
+            state.smSelectedEn = null;
+
+            if (state.smScore >= state.smTotal) {
+              clearInterval(smTimerHandle);
+              state.smActive = false;
+              const bonus = Math.max(10, state.smTimer);
+              addXp(bonus);
+              fireConfetti();
+              const banner = document.getElementById("sm-result-banner");
+              banner.classList.remove("hidden");
+              document.getElementById("sm-result-title").textContent = `🎉 رائع! أنهيت التحدي قبل الوقت بـ ${state.smTimer} ثانية!`;
+              document.getElementById("sm-result-sub").textContent = `حصلت على مكافأة سرعة +${bonus} XP — اضغط "ابدأ التحدي" لجولة جديدة.`;
+              document.getElementById("sm-status").textContent = "";
+            }
+          } else {
+            playTone("wrong");
+            btn.classList.add("border-rose-500", "bg-rose-500/20");
+            setTimeout(() => btn.classList.remove("border-rose-500", "bg-rose-500/20"), 350);
+          }
+        });
+        targetCol.appendChild(btn);
+      });
+    }
+
+    // === FLASHCARDS (5-CARD DAILY MISSION + SM-2) ===
+    function buildFlashcards() {
+      let pool = getFilteredItems();
+      if (pool.length === 0) pool = [...state.items];
+      state.fcQueue = pickSpacedBatch(pool, pool.length);
+      state.fcIndex = 0;
+      state.fcFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (state.fcQueue.length === 0) return;
+      const item = state.fcQueue[state.fcIndex];
+      const inner = document.getElementById("fc-card-inner");
+      inner.classList.toggle("is-flipped", state.fcFlipped);
+      const picked = pickSentenceForItem(item, state.fcIndex);
+
+      document.getElementById("fc-counter").textContent = `${state.fcIndex + 1} / ${state.fcQueue.length}`;
+      const catBadge = document.getElementById("fc-cat-badge");
+      catBadge.textContent = catLabel(item.cat);
+      catBadge.className = `rounded-full px-3 py-1 text-xs font-bold ${catBadgeClasses(item.cat)}`;
+      document.getElementById("fc-level-badge").textContent = item.level;
+      document.getElementById("fc-word").textContent = item.word;
+      document.getElementById("fc-sentence").innerHTML = highlightWordInSentence(picked.en, item.word);
+      document.getElementById("fc-pos").textContent = item.pos;
+      document.getElementById("fc-meaning").textContent = item.meaning;
+      document.getElementById("fc-common").textContent = Array.isArray(item.commonMeanings) && item.commonMeanings.length > 0 ? item.commonMeanings.join(" • ") : "";
+      document.getElementById("fc-def").textContent = item.definition || "—";
+      document.getElementById("fc-sent-ar").textContent = picked.ar || item.sentenceAr || "—";
+
+      const extraWrap = document.getElementById("fc-extra-examples");
+      if (Array.isArray(item.examples) && item.examples.length > 0) {
+        extraWrap.classList.remove("hidden");
+        extraWrap.innerHTML = item.examples.map(ex => `<p>• ${highlightWordInSentence(ex.en, item.word)} <span class="block text-right text-xs text-slate-400" dir="rtl">${ex.ar}</span></p>`).join("");
+      } else extraWrap.classList.add("hidden");
+    }
+
+    function rateFlashcard(rating) {
+      if (state.fcQueue.length === 0) return;
+      const item = state.fcQueue[state.fcIndex];
+      const p = getProgress(item.id);
+      p.lastSeen = Date.now();
+      p.reviews += 1;
+      if (rating === "hard") { p.mistakes++; scheduleNextReview(p, "hard"); }
+      else if (rating === "medium") { scheduleNextReview(p, "medium"); }
+      else { p.correct++; scheduleNextReview(p, "easy"); }
+
+      addXp(5);
+      incrementMission("fc");
+      updateStreak();
+      saveState();
+      renderStats();
+
+      state.fcFlipped = false;
+      state.fcIndex = (state.fcIndex + 1) % state.fcQueue.length;
+      renderFlashcard();
+    }
+
+    // === LISTENING MODE (5-WORD DAILY MISSION + SM-2) ===
+    function buildListenBatch() {
+      let pool = getFilteredItems();
+      if (pool.length === 0) pool = [...state.items];
+      state.listenQueue = pickSpacedBatch(pool, Math.min(5, pool.length));
+      renderListenList();
+    }
+
+    function renderListenList() {
+      if (!state.listenQueue || state.listenQueue.length === 0) {
+        let pool = getFilteredItems();
+        if (pool.length === 0) pool = [...state.items];
+        state.listenQueue = pickSpacedBatch(pool, Math.min(5, pool.length));
+      }
+      const list = document.getElementById("listen-list");
+      list.innerHTML = "";
+      state.listenQueue.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 transition hover:border-sky-500/40";
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="en-text text-lg font-extrabold text-indigo-300">${item.word}</span>
+              <span class="text-sm font-bold text-emerald-300">${item.meaning}</span>
+            </div>
+            ${item.definition ? `<p class="en-text text-sm text-sky-300/90">${item.definition}</p>` : ""}
+            <p class="en-text text-base text-slate-100">${item.sentence}</p>
+            ${item.sentenceAr ? `<p class="text-sm text-slate-400">${item.sentenceAr}</p>` : ""}
+          </div>
+          <div class="flex shrink-0 flex-col gap-2">
+            <button class="listen-item-play rounded-xl bg-sky-500/15 p-3 text-sky-300 transition hover:bg-sky-500/30" title="استماع للجملة">
+              <i data-lucide="play" class="h-5 w-5"></i>
+            </button>
+            <button class="listen-item-def rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-slate-800">تعريف</button>
+          </div>
+        `;
+        card.querySelector(".listen-item-play").addEventListener("click", () => { stopSpeech(); playListenItem(state.listenQueue, idx, false); });
+        card.querySelector(".listen-item-def").addEventListener("click", () => { if (item.definition) speakWithControls(item.definition); });
+        list.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    async function playListenItem(items, idx, autoAdvance) {
+      if (idx >= items.length) { stopSpeech(); return; }
+      const item = items[idx];
+      document.getElementById("listen-current-word").textContent = item.word;
+      document.getElementById("listen-current-def").textContent = item.definition || "";
+      document.getElementById("listen-current-sentence").innerHTML = highlightWordInSentence(item.sentence, item.word);
+      document.getElementById("listen-current-meaning").textContent = `${item.meaning} — ${item.sentenceAr || ""}`;
+
+      const ok = await speakWithControls(item.sentence);
+      if (ok) {
+        const p = getProgress(item.id);
+        p.lastSeen = Date.now();
+        p.reviews += 1;
+        incrementMission("listen");
+        addXp(5);
+      }
+      if (ok && autoAdvance && state.listenAutoPlaying) {
+        const { sentencePause } = getTtsSettings();
+        document.getElementById("audio-status-text").textContent = `وقفة تفكير (${(sentencePause / 1000).toFixed(1)}s) قبل الجملة التالية...`;
+        await new Promise(r => setTimeout(r, sentencePause));
+        if (state.listenAutoPlaying) playListenItem(items, idx + 1, true);
+      }
+    }
+
+    // === REVERSO-STYLE WORD BANK ===
+    function renderBank() {
+      const q = document.getElementById("bank-search").value.trim().toLowerCase();
+      const list = document.getElementById("bank-list");
+      list.innerHTML = "";
+
+      const items = getFilteredItems().filter(item => {
+        const p = getProgress(item.id);
+        if (state.hideMastered && p.box >= 3) return false;
+        return !q || item.word.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q) || item.sentence.toLowerCase().includes(q) || (item.definition && item.definition.toLowerCase().includes(q));
+      });
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center text-base text-slate-400">مفيش كلمات مطابقة للبحث أو التصنيف ده حالياً.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const p = getProgress(item.id);
+        const card = document.createElement("div");
+        card.className = "rounded-3xl border border-slate-800 bg-slate-900/80 p-5 transition hover:border-slate-700";
+
+        let examplesHtml = "";
+        if (Array.isArray(item.examples) && item.examples.length > 0) {
+          examplesHtml = `<div class="mt-3 space-y-2 border-t border-slate-800/80 pt-3">` +
+            item.examples.map((ex, i) => `
+              <div class="flex items-start justify-between gap-2 rounded-xl bg-slate-950/60 p-2.5">
+                <div class="flex-1">
+                  <p class="en-text text-sm text-slate-200">${highlightWordInSentence(ex.en, item.word)}</p>
+                  <p class="mt-0.5 text-xs text-slate-400">${ex.ar}</p>
+                </div>
+                <button data-ex-idx="${i}" class="bank-ex-speak shrink-0 rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-sky-300 hover:bg-slate-700"><i data-lucide="volume-2" class="h-3.5 w-3.5"></i></button>
+              </div>`).join("") + `</div>`;
+        }
+
+        let altMeaningsHtml = "";
+        if (Array.isArray(item.altMeanings) && item.altMeanings.length > 0) {
+          altMeaningsHtml = `<div class="mt-3 space-y-2.5 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-3.5"><p class="text-xs font-bold text-indigo-300">معنى آخر شائع للكلمة:</p>` +
+            item.altMeanings.map((am, amIdx) => `
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-emerald-300">${am.ar}</span>
+                  <button data-am-def="${amIdx}" class="bank-am-def-speak rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs font-bold text-amber-300 hover:bg-slate-700">🔊 نطق التعريف</button>
+                </div>
+                <p class="en-text text-xs text-sky-300">${am.def}</p>
+                ${am.examples.map((ex, eIdx) => `
+                  <div class="flex items-start justify-between gap-2 rounded-xl bg-slate-950/60 p-2">
+                    <div class="flex-1"><p class="en-text text-sm text-slate-200">${highlightWordInSentence(ex.en, item.word)}</p><p class="mt-0.5 text-xs text-slate-400">${ex.ar}</p></div>
+                    <button data-am-ex="${amIdx}-${eIdx}" class="bank-am-ex-speak shrink-0 rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-sky-300 hover:bg-slate-700"><i data-lucide="volume-2" class="h-3.5 w-3.5"></i></button>
+                  </div>`).join("")}
+              </div>`).join("") + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="en-text text-xl font-extrabold text-indigo-300">${item.word}</span>
+              <span class="en-text rounded bg-slate-800 px-2 py-0.5 text-xs font-bold text-slate-300">${item.level}</span>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-bold ${catBadgeClasses(item.cat)}">${catLabel(item.cat)}</span>
+              <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-slate-400">مراجعات: ${p.reviews || 0}</span>
+              ${p.box >= 3 ? '<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">متقنة</span>' : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-base font-bold text-emerald-300">${item.meaning}</span>
+              <button class="bank-speak-word rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-indigo-300 hover:bg-slate-700">الكلمة</button>
+              <button class="bank-speak-def rounded-xl border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-700">التعريف</button>
+              <button class="bank-speak rounded-xl border border-sky-500/30 bg-sky-500/10 p-2 text-sky-300 hover:bg-sky-500/20"><i data-lucide="volume-2" class="h-4 w-4"></i></button>
+            </div>
+          </div>
+          ${item.definition ? `<p class="en-text mt-2 text-sm text-sky-300/90">${item.definition}</p>` : ""}
+          <p class="en-text mt-2.5 text-base leading-relaxed text-slate-100">${highlightWordInSentence(item.sentence, item.word)}</p>
+          ${item.sentenceAr ? `<p class="mt-1 text-sm font-semibold text-slate-300">${item.sentenceAr}</p>` : ""}
+          ${examplesHtml}${altMeaningsHtml}`;
+
+        card.querySelector(".bank-speak-word").addEventListener("click", () => speakWithControls(item.word));
+        card.querySelector(".bank-speak-def").addEventListener("click", () => { if (item.definition) speakWithControls(item.definition); });
+        card.querySelector(".bank-speak").addEventListener("click", () => speakWithControls(item.sentence));
+        card.querySelectorAll(".bank-ex-speak").forEach(btn => btn.addEventListener("click", () => { const i = parseInt(btn.dataset.exIdx, 10); if (item.examples?.[i]) speakWithControls(item.examples[i].en); }));
+        card.querySelectorAll(".bank-am-def-speak").forEach(btn => btn.addEventListener("click", () => { const i = parseInt(btn.dataset.amDef, 10); if (item.altMeanings?.[i]) speakWithControls(item.altMeanings[i].def); }));
+        card.querySelectorAll(".bank-am-ex-speak").forEach(btn => btn.addEventListener("click", () => { const [a, e] = btn.dataset.amEx.split("-").map(Number); if (item.altMeanings?.[a]?.examples?.[e]) speakWithControls(item.altMeanings[a].examples[e].en); }));
+        list.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? "tab-btn rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-bold text-white transition"
+          : "tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-400 transition hover:text-white";
+      });
+      document.getElementById("view-sprint").classList.toggle("hidden", tab !== "sprint");
+      document.getElementById("view-speedmatch").classList.toggle("hidden", tab !== "speedmatch");
+      document.getElementById("view-flashcards").classList.toggle("hidden", tab !== "flashcards");
+      document.getElementById("view-listen").classList.toggle("hidden", tab !== "listen");
+      document.getElementById("view-bank").classList.toggle("hidden", tab !== "bank");
+
+      if (tab === "flashcards") buildFlashcards();
+      if (tab === "listen") buildListenBatch();
+      if (tab === "bank") renderBank();
+    }
+
+    function switchCategory(cat) {
+      state.activeCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.className = btn.dataset.cat === cat
+          ? "cat-btn rounded-xl border border-indigo-500/50 bg-indigo-500/20 px-3 py-1.5 text-sm font-bold text-indigo-200"
+          : "cat-btn rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-400 hover:text-white";
+      });
+      if (state.activeTab === "sprint") buildSprintQueue();
+      if (state.activeTab === "flashcards") buildFlashcards();
+      if (state.activeTab === "listen") buildListenBatch();
+      if (state.activeTab === "bank") renderBank();
+    }
+
+    function updateSoundFxIcon() {
+      const btn = document.getElementById("sound-fx-btn");
+      btn.innerHTML = state.soundFx ? '<i data-lucide="bell" class="h-4 w-4 text-emerald-400"></i>' : '<i data-lucide="bell-off" class="h-4 w-4 text-slate-500"></i>';
+      lucide.createIcons();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyAudioPrefsToUI();
+      renderStats();
+      updateSoundFxIcon();
+      buildSprintQueue();
+      populateVoices();
+      lucide.createIcons();
+
+      if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      if (state.syncUrl) {
+        document.getElementById("sync-url-input").value = state.syncUrl;
+        pullFromCloud(false);
+      } else {
+        updateSyncStatusUI("غير مربوط", false);
+      }
+
+      // Persist audio controls on any change
+      ["tts-speed", "tts-repeat", "tts-repeat-pause", "tts-sentence-pause", "tts-voice"].forEach(id => {
+        document.getElementById(id).addEventListener("change", saveAudioPrefsFromUI);
+      });
+
+      document.getElementById("sound-fx-btn").addEventListener("click", () => {
+        state.soundFx = !state.soundFx;
+        saveState();
+        updateSoundFxIcon();
+        showToast(state.soundFx ? "تم تفعيل أصوات التفاعل" : "تم كتم أصوات التفاعل");
+      });
+
+      document.getElementById("tts-stop-btn").addEventListener("click", stopSpeech);
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll(".cat-btn").forEach(btn => btn.addEventListener("click", () => switchCategory(btn.dataset.cat)));
+
+      document.getElementById("quiz-mode-select").addEventListener("change", e => { state.quizMode = e.target.value; buildSprintQueue(); });
+      document.getElementById("quiz-count-select").addEventListener("change", e => { state.quizCount = parseInt(e.target.value, 10) || 5; buildSprintQueue(); });
+      document.getElementById("restart-sprint-btn").addEventListener("click", buildSprintQueue);
+      document.getElementById("summary-retry-btn").addEventListener("click", buildSprintQueue);
+      document.getElementById("summary-weak-btn").addEventListener("click", () => { switchCategory("weak"); buildSprintQueue(); });
+
+      document.getElementById("q-hint-btn").addEventListener("click", () => {
+        const item = state.quizQueue[state.quizIndex]?.item;
+        if (!item) return;
+        document.getElementById("q-hint-text").textContent = `(${item.pos}) ${item.definition || "No definition available."}`;
+        document.getElementById("q-hint-box").classList.remove("hidden");
+      });
+
+      document.getElementById("q-speak-hint-btn").addEventListener("click", () => {
+        const item = state.quizQueue[state.quizIndex]?.item;
+        if (item?.definition) speakWithControls(item.definition);
+      });
+
+      document.getElementById("q-speak-word-btn").addEventListener("click", () => {
+        const item = state.quizQueue[state.quizIndex]?.item;
+        if (item) speakWithControls(item.word);
+      });
+
+      document.getElementById("q-speak-btn").addEventListener("click", () => {
+        const current = state.quizQueue[state.quizIndex];
+        if (!current) return;
+        speakWithControls(current.mode === "definition" ? current.item.definition : current.activeSentence);
+      });
+
+      document.getElementById("q-typing-submit").addEventListener("click", handleTypingSubmit);
+      document.getElementById("q-typing-input").addEventListener("keydown", e => { if (e.key === "Enter") handleTypingSubmit(); });
+
+      document.getElementById("q-next-btn").addEventListener("click", () => {
+        state.quizIndex++;
+        renderQuizQuestion();
+        const anchor = document.getElementById("quiz-anchor");
+        if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("rate-hard-btn").addEventListener("click", () => {
+        const item = state.quizQueue[state.quizIndex]?.item;
+        if (!item) return;
+        const p = getProgress(item.id);
+        p.mistakes += 1;
+        scheduleNextReview(p, "hard");
+        saveState();
+        renderStats();
+        document.getElementById("rate-hard-btn").classList.add("ring-2", "ring-rose-400");
+        document.getElementById("rate-medium-btn").classList.remove("ring-2", "ring-amber-400");
+        showToast("تم تصنيفها Hard — هترجع لك قريب بجمل إضافية");
+      });
+
+      document.getElementById("rate-medium-btn").addEventListener("click", () => {
+        const item = state.quizQueue[state.quizIndex]?.item;
+        if (!item) return;
+        const p = getProgress(item.id);
+        scheduleNextReview(p, "medium");
+        saveState();
+        renderStats();
+        document.getElementById("rate-medium-btn").classList.add("ring-2", "ring-amber-400");
+        document.getElementById("rate-hard-btn").classList.remove("ring-2", "ring-rose-400");
+        showToast("تم تصنيفها Medium — مجدولة بعد يومين");
+      });
+
+      document.getElementById("sm-start-btn").addEventListener("click", startSpeedMatch);
+      document.getElementById("sm-mode-select").addEventListener("change", () => { if (state.smActive) startSpeedMatch(); });
+
+      document.getElementById("fc-card-inner").addEventListener("click", e => {
+        if (e.target.closest("#fc-speak-btn") || e.target.closest("#fc-speak-word-btn") || e.target.closest("#fc-speak-def-btn")) return;
+        state.fcFlipped = !state.fcFlipped;
+        document.getElementById("fc-card-inner").classList.toggle("is-flipped", state.fcFlipped);
+      });
+
+      document.getElementById("fc-speak-word-btn").addEventListener("click", e => { e.stopPropagation(); const item = state.fcQueue[state.fcIndex]; if (item) speakWithControls(item.word); });
+      document.getElementById("fc-speak-btn").addEventListener("click", e => { e.stopPropagation(); const item = state.fcQueue[state.fcIndex]; if (item) speakWithControls(pickSentenceForItem(item, state.fcIndex).en); });
+      document.getElementById("fc-speak-def-btn").addEventListener("click", e => { e.stopPropagation(); const item = state.fcQueue[state.fcIndex]; if (item?.definition) speakWithControls(item.definition); });
+      document.querySelectorAll(".srs-btn").forEach(btn => btn.addEventListener("click", () => rateFlashcard(btn.dataset.srs)));
+
+      document.getElementById("listen-refresh-btn").addEventListener("click", () => { stopSpeech(); buildListenBatch(); });
+      document.getElementById("listen-play-all-btn").addEventListener("click", () => {
+        if (state.listenAutoPlaying) { stopSpeech(); return; }
+        if (!state.listenQueue || state.listenQueue.length === 0) buildListenBatch();
+        state.listenAutoPlaying = true;
+        const btn = document.getElementById("listen-play-all-btn");
+        btn.innerHTML = '<i data-lucide="pause" class="h-4 w-4"></i><span>إيقاف التشغيل التلقائي</span>';
+        lucide.createIcons();
+        playListenItem(state.listenQueue, 0, true);
+      });
+
+      document.getElementById("bank-search").addEventListener("input", renderBank);
+      document.getElementById("bank-hide-mastered-btn").addEventListener("click", () => {
+        state.hideMastered = !state.hideMastered;
+        const btn = document.getElementById("bank-hide-mastered-btn");
+        btn.classList.toggle("border-emerald-500", state.hideMastered);
+        btn.classList.toggle("text-emerald-300", state.hideMastered);
+        renderBank();
+      });
+
+      // Import modal + Auto-Translate
+      const modal = document.getElementById("import-modal");
+      const openModal = () => { modal.classList.remove("hidden"); modal.classList.add("flex"); };
+      const closeModal = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); document.getElementById("imp-error").classList.add("hidden"); };
+      document.getElementById("open-import-btn").addEventListener("click", openModal);
+      document.getElementById("close-import-btn").addEventListener("click", closeModal);
+      document.getElementById("cancel-import-btn").addEventListener("click", closeModal);
+
+      document.getElementById("imp-translate-btn").addEventListener("click", async () => {
+        const sentence = document.getElementById("imp-sentence").value.trim();
+        const word = document.getElementById("imp-word").value.trim();
+        const err = document.getElementById("imp-error");
+        const btn = document.getElementById("imp-translate-btn");
+        if (!sentence && !word) { err.textContent = "اكتب الجملة أو الكلمة الإنجليزية أولاً."; err.classList.remove("hidden"); return; }
+        err.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "جاري الترجمة...";
+        try {
+          if (sentence) {
+            const r1 = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(sentence)}&langpair=en|ar`);
+            if (r1.ok) { const d1 = await r1.json(); if (d1?.responseData?.translatedText) document.getElementById("imp-sentence-ar").value = d1.responseData.translatedText; }
+          }
+          if (word) {
+            const r2 = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`);
+            if (r2.ok) { const d2 = await r2.json(); if (d2?.responseData?.translatedText) document.getElementById("imp-meaning").value = d2.responseData.translatedText; }
+            const cleanW = word.split(/\s+/)[0].replace(/[^a-zA-Z-]/g, "");
+            if (cleanW) {
+              const r3 = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanW)}`);
+              if (r3.ok) { const d3 = await r3.json(); const def = d3?.[0]?.meanings?.[0]?.definitions?.[0]?.definition; if (def) document.getElementById("imp-def").value = def; }
+            }
+          }
+          showToast("تمت الترجمة بنجاح!");
+        } catch (e) {
+          err.textContent = "تعذر الاتصال بخدمة الترجمة حالياً.";
+          err.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="languages" class="h-4 w-4"></i><span>ترجمة تلقائية</span>';
+          lucide.createIcons();
+        }
+      });
+
+      document.getElementById("save-import-btn").addEventListener("click", () => {
+        const cat = document.getElementById("imp-cat").value;
+        const sentence = document.getElementById("imp-sentence").value.trim();
+        const word = document.getElementById("imp-word").value.trim();
+        const meaning = document.getElementById("imp-meaning").value.trim();
+        const sentenceAr = document.getElementById("imp-sentence-ar").value.trim();
+        const definition = document.getElementById("imp-def").value.trim();
+        const err = document.getElementById("imp-error");
+        if (!sentence || !word || !meaning) { err.textContent = "من فضلك املأ الجملة والكلمة ومعنى الكلمة."; err.classList.remove("hidden"); return; }
+
+        state.items.unshift({
+          id: "custom_" + Date.now(), cat, word, pos: "custom", level: "B2",
+          meaning, commonMeanings: [], definition, sentence, sentenceAr,
+          otherWords: [], examples: [], altMeanings: []
+        });
+        saveState();
+        renderStats();
+        ["imp-sentence", "imp-word", "imp-meaning", "imp-sentence-ar", "imp-def"].forEach(id => document.getElementById(id).value = "");
+        closeModal();
+        showToast("تمت إضافة الجملة بنجاح!");
+        if (state.activeTab === "bank") renderBank();
+        if (state.activeTab === "listen") buildListenBatch();
+      });
+
+      // Cloud Sync & Backup Modal
+      const bModal = document.getElementById("backup-modal");
+      document.getElementById("open-backup-btn").addEventListener("click", () => {
+        document.getElementById("sync-url-input").value = state.syncUrl || "";
+        document.getElementById("backup-text").value = JSON.stringify(buildSyncPayload());
+        bModal.classList.remove("hidden");
+        bModal.classList.add("flex");
+      });
+      document.getElementById("close-backup-btn").addEventListener("click", () => { bModal.classList.add("hidden"); bModal.classList.remove("flex"); });
+      document.getElementById("save-sync-url-btn").addEventListener("click", async () => {
+        const url = document.getElementById("sync-url-input").value.trim();
+        if (!url.startsWith("https://script.google.com/")) { showToast("من فضلك أدخل رابط Google Apps Script الصحيح"); return; }
+        state.syncUrl = url;
+        try { localStorage.setItem(SYNC_URL_KEY, url); } catch (e) {}
+        await pullFromCloud(true);
+        if ((state.updatedAt || 0) > 0) await pushToCloud();
+      });
+      document.getElementById("manual-sync-btn").addEventListener("click", async () => {
+        if (!state.syncUrl) { showToast("أدخل رابط المزامنة واحفظه أولاً"); return; }
+        await pullFromCloud(true);
+        await pushToCloud();
+      });
+      document.getElementById("copy-backup-btn").addEventListener("click", () => {
+        const ta = document.getElementById("backup-text");
+        ta.select();
+        try { navigator.clipboard?.writeText(ta.value).catch(() => document.execCommand("copy")); } catch (e) { try { document.execCommand("copy"); } catch (err) {} }
+        showToast("تم نسخ النسخة الاحتياطية!");
+      });
+      document.getElementById("restore-backup-btn").addEventListener("click", () => {
+        try {
+          applyCloudPayload(JSON.parse(document.getElementById("backup-text").value.trim()));
+          bModal.classList.add("hidden");
+          bModal.classList.remove("flex");
+          showToast("تمت استعادة تقدمك وكلماتك بنجاح!");
+        } catch (e) { showToast("تأكد من لصق كود النسخة الاحتياطية بشكل صحيح"); }
+      });
+    });
+  </script>
+</body>
+</html>
